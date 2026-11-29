@@ -1,0 +1,5 @@
+# Unity writes blank values with a trailing space in its serialized YAML.
+UnityGame/**/*.asset whitespace=-blank-at-eol
+UnityGame/**/*.meta whitespace=-blank-at-eol
+UnityGame/**/*.unity whitespace=-blank-at-eol
+UnityGame/**/*.mat whitespace=-blank-at-eol
