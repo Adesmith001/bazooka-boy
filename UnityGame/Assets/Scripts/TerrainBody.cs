@@ -29,7 +29,7 @@ namespace BlastPuzzle
                 }
             Body=gameObject.AddComponent<Rigidbody2D>(); Body.bodyType=anchored?RigidbodyType2D.Static:RigidbodyType2D.Dynamic;
             Collider=gameObject.AddComponent<PolygonCollider2D>();
-            Collider.sharedMaterial=new PhysicsMaterial2D {friction=.8f,bounciness=.05f};
+            Collider.sharedMaterial=game.ContactMaterial;
             Filter=gameObject.AddComponent<MeshFilter>();
             gameObject.AddComponent<MeshRenderer>().sharedMaterial=Visuals.Material(Visuals.Hex("e7b15e"));
             Rebuild();

@@ -12,7 +12,17 @@ namespace BlastPuzzle.Editor
         {
             PrepareProject.Create();
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
-            SessionState.SetBool("BlastPuzzle.Validate",true);EditorApplication.EnterPlaymode();
+            // Finish editor startup callbacks (including Search indexing) before
+            // subscribing the Play Mode runtime error monitor.
+            SessionState.SetBool("BlastPuzzle.Validate",false);
+            double readyAfter=EditorApplication.timeSinceStartup+2;
+            void EnterWhenReady()
+            {
+                if(EditorApplication.timeSinceStartup<readyAfter||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
+                EditorApplication.update-=EnterWhenReady;
+                SessionState.SetBool("BlastPuzzle.Validate",true);EditorApplication.EnterPlaymode();
+            }
+            EditorApplication.update+=EnterWhenReady;
         }
         static void Changed(PlayModeStateChange state)
         {

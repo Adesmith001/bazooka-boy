@@ -88,12 +88,22 @@ namespace BlastPuzzle
             if(Dead||Epoch!=Game.Epoch) return;
             if(Kind=="rocket") {Detonate();return;}
             if(Age>.6f&&(Kind=="enemy"||Kind=="player"||Kind=="barrel")&&collision.relativeVelocity.magnitude>1.15f)
+            {
+#if UNITY_EDITOR
+                if(UnityEditor.SessionState.GetBool("BlastPuzzle.Validate",false))
+                    Debug.Log("UNITY IMPACT actor="+Kind+" other="+collision.gameObject.name+" speed="+collision.relativeVelocity.magnitude+" position="+Body.position);
+#endif
                 Damage((collision.relativeVelocity.magnitude-.8f)*110);
+            }
         }
         public void Damage(float amount)
         {
             if(Dead||Kind=="boulder"||Epoch!=Game.Epoch||!gameObject.activeInHierarchy) return;
             Health-=amount;
+#if UNITY_EDITOR
+            if(Kind=="player"&&UnityEditor.SessionState.GetBool("BlastPuzzle.Validate",false))
+                Debug.Log("UNITY PLAYER damage="+amount+" health="+Health+" position="+Body.position);
+#endif
             if(Health>0) return;
             Dead=true;
             if(Kind=="barrel") Game.QueueBlast(transform.position,1.45f,Epoch);

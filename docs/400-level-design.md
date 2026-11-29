@@ -1,5 +1,7 @@
 # Gameplay fidelity and 400-level campaign
 
+**Current revision:** the user subsequently selected Unity and increased the campaign to **500 levels in 25 chapters of 20**. See [Unity migration](unity-migration.md). The engine choices and 400-level counts below record the original approval; the gameplay requirements and review checkpoints still apply.
+
 Status: approved by the user on 2026-11-29. The first deliverable is the ten-level fidelity playtest checkpoint.
 
 ## User goal

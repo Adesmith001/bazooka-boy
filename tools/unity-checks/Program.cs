@@ -10,6 +10,8 @@ var parts=BlastGeometry.Subtract(rectangle,cutter);
 float remaining=parts.Sum(BlastGeometry.Area);
 Check(Math.Abs(remaining-(3.2f-BlastGeometry.Area(cutter)))<0.001f,"Centered crater area must equal actual polygon subtraction");
 Check(parts.All(p=>p.Count>=3 && BlastGeometry.Area(p)>0),"No degenerate output polygons");
+var repeated=parts.SelectMany(p=>BlastGeometry.Subtract(p,cutter)).ToList();
+Check(Math.Abs(repeated.Sum(BlastGeometry.Area)-remaining)<0.001f,"Repeating the same cut must not refill or repeatedly erode the crater");
 Check(BlastGeometry.Components(parts).Count==1,"Ring around enclosed crater stays connected");
 var slab=new List<Vector2>{new(-1.2f,-.2f),new(1.2f,-.2f),new(1.2f,.2f),new(-1.2f,.2f)};
 Check(BlastGeometry.Components(BlastGeometry.Subtract(slab,cutter)).Count==2,"Cut slab must split into two components");

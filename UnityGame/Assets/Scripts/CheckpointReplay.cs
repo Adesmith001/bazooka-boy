@@ -12,18 +12,29 @@ namespace BlastPuzzle
         static void CatchRuntimeErrors()
         {
             if(!SessionState.GetBool("BlastPuzzle.Validate",false))return;
-            Application.logMessageReceived+=(message,stack,type)=>
-            {
-                if(type==LogType.Exception||type==LogType.Error)
-                {SessionState.SetBool("BlastPuzzle.Validate",false);EditorApplication.Exit(1);}
-            };
+            Application.logMessageReceived+=RuntimeError;
+        }
+        static void RuntimeError(string message,string stack,LogType type)
+        {
+            if(type!=LogType.Exception&&type!=LogType.Error)return;
+            Application.logMessageReceived-=RuntimeError;
+            string directory=System.IO.Path.Combine(Application.dataPath,"../Logs");
+            System.IO.Directory.CreateDirectory(directory);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(directory,"ReplayFailure.txt"),message+"\n"+stack);
+            SessionState.SetBool("BlastPuzzle.Validate",false);
+            EditorApplication.delayCall+=()=>EditorApplication.Exit(1);
         }
         IEnumerator Start()
         {
+            string[] arguments=System.Environment.GetCommandLineArgs();
+            int selected=System.Array.IndexOf(arguments,"-blastLevel");
+            int selectedLevel=selected>=0?int.Parse(arguments[selected+1])-1:-1;
+            int capture=System.Array.IndexOf(arguments,"-blastCapture");
             Random.InitState(47);
             yield return null;
             var game=FindFirstObjectByType<Game>();
             if(!game||game.Levels==null||!game.Player||!game.World) {Fail("Game bootstrap did not complete");yield break;}
+            if(selectedLevel>=game.Levels.Length) {Fail("Requested replay level does not exist");yield break;}
             game.Sound=false;game.Haptics=false;
             Time.timeScale=5;
             var rocket=game.Spawn("rocket",new Vector2(1.6f,-3),new Vector2(.25f,.09f));
@@ -51,10 +62,16 @@ namespace BlastPuzzle
             Debug.Log("PASS: Unity trajectory, crater collision, crushing damage and pause cancellation");
             for(int index=0;index<game.Levels.Length;index++)
             {
+                if(selectedLevel>=0&&index!=selectedLevel)continue;
                 game.LoadLevel(index);Time.timeScale=5;
+                if(selectedLevel>=0&&capture>=0) {yield return null;Capture(arguments[capture+1]+".start.png");}
                 yield return new WaitForSeconds(1.5f);
                 if(game.State!="playing"||game.EnemyCount!=game.Levels[index].enemies.Length)
-                {Fail("Level "+(index+1)+" is unstable before a shot");yield break;}
+                {
+                    foreach(var body in game.World.GetComponentsInChildren<Rigidbody2D>())Debug.Log("UNITY UNSTABLE body="+body.name+" position="+body.position+" velocity="+body.linearVelocity+" angle="+body.rotation);
+                    if(capture>=0)Capture(arguments[capture+1]+".failure.png");
+                    Fail("Level "+(index+1)+" is unstable before a shot ("+game.EnemyCount+" enemies, state="+game.State+")");yield break;
+                }
                 foreach(var shot in game.Levels[index].solutions)
                 {
                     if(game.State=="won")break;
@@ -66,8 +83,32 @@ namespace BlastPuzzle
                 if(game.State!="won") {Fail("Level "+(index+1)+" solution needs Unity retuning");yield break;}
                 Debug.Log("PASS: Unity level "+(index+1)+" completed via aiming input");
             }
-            Debug.Log("PASS: Unity ten-level checkpoint replays");
+            if(capture>=0)
+            {
+                game.LoadLevel(0);yield return new WaitForSeconds(1.5f);
+                Vector2 target=game.ScreenPoint(game.PlayerPosition+new Vector2(2.5f,2));
+                game.BeginAim(target-new Vector2(10,0));game.Aim(target);
+                yield return null;
+                Capture(arguments[capture+1]);
+            }
+            Debug.Log(selectedLevel<0?"PASS: Unity ten-level checkpoint replays":"PASS: selected Unity replay");
             SessionState.SetBool("BlastPuzzle.Validate",false);EditorApplication.Exit(0);
+        }
+        static void Capture(string path)
+        {
+            var camera=FindFirstObjectByType<Camera>();
+            var canvas=FindFirstObjectByType<Canvas>();
+            var oldRect=camera.rect;float oldScale=canvas.scaleFactor;
+            var target=new RenderTexture(540,960,24);
+            camera.targetTexture=target;camera.rect=new Rect(0,0,1,1);camera.aspect=540f/960;
+            canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=.5f;canvas.scaleFactor=1;
+            Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;
+            var pixels=new Texture2D(540,960,TextureFormat.RGB24,false);
+            pixels.ReadPixels(new Rect(0,0,540,960),0,0);pixels.Apply();
+            System.IO.File.WriteAllBytes(path,pixels.EncodeToPNG());
+            camera.targetTexture=null;camera.rect=oldRect;camera.ResetAspect();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.scaleFactor=oldScale;
+            RenderTexture.active=null;Destroy(pixels);Destroy(target);
+            Debug.Log("PASS: Unity playtest capture saved");
         }
         void Fail(string message)
         {

@@ -19,4 +19,6 @@ Commit and push the migration milestones. Do not report the Unity port as playab
 
 ## Campaign production
 
+Native checkpoint status: Unity now compiles and completes all ten saved aiming replays. See [validation](unity-validation.md). Web export and actual iPhone/iPad playtesting are the next delivery steps.
+
 `UnityGame/Assets/Resources/campaign.json` records the 500-level target separately from the ten existing checkpoint layouts. It must not be interpreted as 500 implemented or validated puzzles. After the native checkpoint is verified and reviewed, expand the campaign in curated batches with stored solution inputs and replay validation. Do not count mirrored/recolored copies alone as distinct puzzles.

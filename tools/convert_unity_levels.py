@@ -1,8 +1,15 @@
 """Convert the authored checkpoint layouts to Unity JsonUtility-compatible DTOs."""
 import json
+import argparse
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--overwrite',action='store_true',help='Discard Unity-authored layout/solution tuning and convert again')
+args = parser.parse_args()
+target = root/'UnityGame/Assets/Resources/levels.json'
+if target.exists() and not args.overwrite:
+    parser.error('Unity levels already exist. Edit that JSON directly; --overwrite discards Unity tuning.')
 source = json.loads((root/'data/levels.json').read_text(encoding='utf-8'))
 point = lambda p: dict(x=p[0],y=p[1])
 levels = []
@@ -17,7 +24,6 @@ for level in source:
     out['boulders'] = [dict(x=r[0],y=r[1],radius=r[2]) for r in level.get('boulders',[])]
     out['solutions'] = [dict(angle=-s['angle'],wait=s['wait']) for s in level['solutions']]
     levels.append(out)
-target = root/'UnityGame/Assets/Resources/levels.json'
 target.parent.mkdir(parents=True,exist_ok=True)
 target.write_text(json.dumps(dict(levels=levels),indent=2)+'\n',encoding='utf-8')
 print('Converted',len(levels),'original layouts; shot angles need Unity physics verification.')
