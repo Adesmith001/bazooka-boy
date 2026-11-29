@@ -1,0 +1,16 @@
+{
+  "status": "package-corrected-awaiting-device-signing",
+  "run": "https://github.com/Adesmith001/bazooka-boy/actions/runs/46301266885",
+  "sha256": "0723261ee92a6a80046d9d350d3769c2de12350a6c9a25d104156ec825ecd7e7",
+  "bytes": 14856677,
+  "bundleId": "com.adesmith.blastpuzzle",
+  "displayName": "Blast Puzzle",
+  "minimumOS": "15.0",
+  "executable": "BlastPuzzle",
+  "arm64": true,
+  "unityFramework": true,
+  "phoneInstallVerified": false,
+  "originalIpaSha256": "3f925c9293b7d588b3055887ce22bc29e22599d34428166834800050c97b1b1b",
+  "removedBuildOnlyFramework": "UnityRuntime.framework",
+  "retainedEntriesByteIdentical": true
+}

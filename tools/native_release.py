@@ -12,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -77,7 +78,19 @@ else:
     else:
         assert 'BlastPuzzle-unsigned.ipa' in assets,'Native compiler has not published the IPA yet'
         target=Path.home()/'Downloads/BlastPuzzle-unsigned.ipa'
-        urllib.request.urlretrieve(assets['BlastPuzzle-unsigned.ipa']['browser_download_url'],str(target))
+        asset=assets['BlastPuzzle-unsigned.ipa']
+        size=asset['size'];url=asset['browser_download_url']
+        # Release assets support ranges; parallel transfers avoid one slow CDN stream.
+        def chunk(index):
+            start=size*index//8;end=size*(index+1)//8-1
+            request=urllib.request.Request(url,headers={'Range':'bytes=%d-%d'%(start,end)})
+            with urllib.request.urlopen(request,timeout=180) as response:
+                assert response.status==206 and response.headers.get('Content-Range')=='bytes %d-%d/%d'%(start,end,size),'Unexpected range response'
+                data=response.read()
+            assert len(data)==end-start+1,'Incomplete IPA chunk'
+            return data
+        with ThreadPoolExecutor(max_workers=8) as pool:data=b''.join(pool.map(chunk,range(8)))
         with urllib.request.urlopen(assets['BlastPuzzle-unsigned.ipa.sha256']['browser_download_url'],timeout=30) as response:expected=response.read().decode().split()[0]
-        assert hashlib.sha256(target.read_bytes()).hexdigest()==expected,'IPA checksum mismatch'
+        assert hashlib.sha256(data).hexdigest()==expected,'IPA checksum mismatch'
+        temporary=target.with_suffix('.ipa.part');temporary.write_bytes(data);temporary.replace(target)
         print('Downloaded verified native IPA:',target)

@@ -27,7 +27,8 @@ APP=$(find "$RUNNER_TEMP/BlastPuzzle-derived/Build/Products/Release-iphoneos" -m
 test -n "$APP"
 mkdir -p "$RUNNER_TEMP/BlastPuzzle-package/Payload"
 ditto "$APP" "$RUNNER_TEMP/BlastPuzzle-package/Payload/$(basename "$APP")"
-(cd "$RUNNER_TEMP/BlastPuzzle-package" && ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/BlastPuzzle-unsigned.ipa")
+(cd "$RUNNER_TEMP/BlastPuzzle-package" && ditto -c -k --keepParent Payload "$RUNNER_TEMP/BlastPuzzle-raw.ipa")
+python3 tools/prepare_native_ipa.py "$RUNNER_TEMP/BlastPuzzle-raw.ipa" --output "$GITHUB_WORKSPACE/BlastPuzzle-unsigned.ipa"
 shasum -a 256 BlastPuzzle-unsigned.ipa > BlastPuzzle-unsigned.ipa.sha256
 TAG=$(python3 -c "import json;print(json.load(open('native-build/input.json'))['tag'])")
 gh release upload "$TAG" BlastPuzzle-unsigned.ipa BlastPuzzle-unsigned.ipa.sha256 --clobber --repo "$GITHUB_REPOSITORY"

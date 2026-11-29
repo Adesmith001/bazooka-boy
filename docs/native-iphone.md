@@ -4,7 +4,9 @@ Target: iPhone 14 Pro, iOS 26.5. App name: **Blast Puzzle**. Bundle ID: `com.ade
 
 ## Current state
 
-The Windows Unity export succeeded and its runtime scripts/gameplay layouts match the verified 500-level campaign. The native compiler is running on a standard GitHub macOS runner. Installation and actual phone play are pending; an Xcode project ZIP alone is not an installable app.
+The Windows Unity export and native compilation succeeded. The first package failed device installation because Unity 6.6 embedded its unused build-time `UnityRuntime.framework`. The corrected local package is `Downloads/BlastPuzzle-iPhone.ipa`; every retained game file is byte-identical to the compiled output. Local signing and actual phone play still need verification. The CI packaging step now applies the same correction before publishing `BlastPuzzle-unsigned.ipa` and its checksum.
+
+If Sideloadly reports `ApplicationVerificationFailed` naming `UnityRuntime.framework`, cancel the old retry and select the corrected IPA. This failure requires correcting the package; phone trust settings alone do not repair that framework. The build-time library is already linked into `UnityFramework.framework`, which stays in the app. [Unity's resolution notes](https://issuetracker.unity.com/issues/24433/minimumosversion-value-in-infoplist-does-not-change-when-setting-target-minimum-ios-version-in-the-editor) confirm it should not be embedded. The packaging check also refuses removal if any native binary actually loads it.
 
 ## Free route without a personal Mac
 

@@ -7,6 +7,7 @@ on:
       - .github/workflows/ios-native.yml
       - native-build/input.json
       - native-build/build_ios.sh
+      - tools/prepare_native_ipa.py
 
 permissions:
   contents: write
