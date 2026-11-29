@@ -9,7 +9,8 @@ namespace BlastPuzzle
         public static Material Material(Color color)
         {
             if(Materials.TryGetValue(color,out var material)) return material;
-            material=new Material(Shader.Find("Standard")); material.color=color;
+            var template=Resources.Load<Material>("Standard");
+            material=template?new Material(template):new Material(Shader.Find("Standard")); material.color=color;
             material.SetFloat("_Glossiness",0.25f); Materials[color]=material;
             return material;
         }

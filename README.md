@@ -1,6 +1,8 @@
 # Blast Puzzle
 
-**Active development has switched to Unity at the user's request.** Open [UnityGame](UnityGame/README.md) for the C# port and [migration notes](docs/unity-migration.md). The Godot checkpoint below is preserved for reference; its playtest and tests do not validate the Unity version.
+**Active development has switched to Unity at the user's request, with a target of 500 levels across 25 chapters.** Open [UnityGame](UnityGame/README.md) for the C# port and [migration notes](docs/unity-migration.md). The Godot checkpoint below is preserved for reference; its playtest and tests do not validate the Unity version.
+
+The Unity campaign now contains **500 stored layouts**. Full native replay verification and the Unity phone release are in progress; see [campaign production](docs/campaign-production.md). The original ten-level validation is preserved in [Unity validation](docs/unity-validation.md).
 
 An original, ad-free physics shooting puzzle game inspired by the supplied gameplay references. Free Godot tooling, original procedural assets, no purchases, no backend and no account.
 
@@ -47,6 +49,6 @@ The web build uses official single-threaded templates and enables portrait PWA i
 
 ## Next checkpoint
 
-The approved target remains **400 curated levels**, organized into twenty chapters, with more weapons and progression. This delivery is the ten-level gameplay review checkpoint. Phone feel/performance and the destruction/aiming tuning should be reviewed before expanding to 40, 100, 200 and 400 levels.
+The current target is **500 curated levels**, organized into twenty-five chapters, with more weapons and progression. The Godot delivery below was the ten-level gameplay review checkpoint; Unity is now the active engine. Phone feel/performance and destruction/aiming tuning should be reviewed before expanding through 40, 100, 200 and 500 levels.
 
 See [the approved expansion](docs/400-level-design.md) and [implementation plan](docs/superpowers/plans/2026-11-29-fidelity.md). Major milestones are committed and pushed to GitHub.

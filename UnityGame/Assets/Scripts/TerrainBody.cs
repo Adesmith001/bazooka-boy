@@ -14,6 +14,7 @@ namespace BlastPuzzle
         Game Game;
         int Epoch;
         PolygonCollider2D Collider;
+        CompositeCollider2D Surface;
         MeshFilter Filter;
         Mesh CurrentMesh;
 
@@ -28,8 +29,13 @@ namespace BlastPuzzle
                     Pieces.Add(new List<NVector>{new NVector(x,y),new NVector(right,y),new NVector(right,top),new NVector(x,top)});
                 }
             Body=gameObject.AddComponent<Rigidbody2D>(); Body.bodyType=anchored?RigidbodyType2D.Static:RigidbodyType2D.Dynamic;
+            Surface=gameObject.AddComponent<CompositeCollider2D>();
+            Surface.geometryType=CompositeCollider2D.GeometryType.Polygons;
+            Surface.generationType=CompositeCollider2D.GenerationType.Manual;
+            Surface.vertexDistance=.0005f;Surface.sharedMaterial=game.ContactMaterial;
             Collider=gameObject.AddComponent<PolygonCollider2D>();
-            Collider.sharedMaterial=new PhysicsMaterial2D {friction=.8f,bounciness=.05f};
+            // Merge cell boundaries so standing objects meet a continuous surface.
+            Collider.compositeOperation=Collider2D.CompositeOperation.Merge;
             Filter=gameObject.AddComponent<MeshFilter>();
             gameObject.AddComponent<MeshRenderer>().sharedMaterial=Visuals.Material(Visuals.Hex("e7b15e"));
             Rebuild();
@@ -56,7 +62,7 @@ namespace BlastPuzzle
             {
                 var group=components[i].Select(index=>remaining[index]).ToList();
                 if(Game.World.GetComponentsInChildren<TerrainBody>().Length>=48) {Pieces.AddRange(group);continue;}
-                var fragment=new GameObject("Detached sand"); fragment.transform.SetParent(transform.parent,false);
+                var fragment=new GameObject("Detached sand");UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(fragment,gameObject.scene);fragment.transform.SetParent(transform.parent,false);
                 fragment.transform.SetPositionAndRotation(transform.position,transform.rotation);
                 var terrain=fragment.AddComponent<TerrainBody>();
                 terrain.Initialize(Game,new Vector2(1,-Bottom*2),Anchored&&TouchesBase(group),group);
@@ -92,6 +98,7 @@ namespace BlastPuzzle
             CurrentMesh=new Mesh(); CurrentMesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
             CurrentMesh.SetVertices(vertices); CurrentMesh.SetTriangles(triangles,0); CurrentMesh.RecalculateNormals(); CurrentMesh.RecalculateBounds();
             Filter.sharedMesh=CurrentMesh;
+            Surface.GenerateGeometry();
             Body.mass=Mathf.Max(.6f,Pieces.Sum(BlastGeometry.Area)/.22f);
         }
         void FixedUpdate() { if(transform.position.y< -12) Destroy(gameObject); }

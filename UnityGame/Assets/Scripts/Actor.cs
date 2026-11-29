@@ -19,6 +19,7 @@ namespace BlastPuzzle
             Game=game; Epoch=game.Epoch; Kind=kind; Size=size;
             Body=gameObject.AddComponent<Rigidbody2D>();
             Body.mass=kind=="enemy"||kind=="player"?.8f:Mathf.Max(.4f,size.x*size.y/.18f);
+            if(kind=="debris")Body.mass=.03f;
             Body.collisionDetectionMode=CollisionDetectionMode2D.Continuous;
             Body.linearDamping=kind=="rocket"?0:.1f;
             Body.angularDamping=.5f;
@@ -58,6 +59,7 @@ namespace BlastPuzzle
                 }
             }
             collider.sharedMaterial=Game.ContactMaterial;
+            if(kind=="rocket")collider.isTrigger=true;
         }
 
         void FixedUpdate()
@@ -87,13 +89,28 @@ namespace BlastPuzzle
         {
             if(Dead||Epoch!=Game.Epoch) return;
             if(Kind=="rocket") {Detonate();return;}
-            if(Age>.6f&&(Kind=="enemy"||Kind=="player"||Kind=="barrel")&&collision.relativeVelocity.magnitude>1.15f)
+            bool cosmetic=collision.gameObject.TryGetComponent<Actor>(out var other)&&other.Kind=="debris";
+            if(!cosmetic&&Age>.6f&&(Kind=="enemy"||Kind=="player"||Kind=="barrel")&&collision.relativeVelocity.magnitude>1.15f)
+            {
+#if UNITY_EDITOR
+                if(UnityEditor.SessionState.GetBool("BlastPuzzle.Validate",false))
+                    Debug.Log("UNITY IMPACT actor="+Kind+" other="+collision.gameObject.name+" speed="+collision.relativeVelocity.magnitude+" position="+Body.position);
+#endif
                 Damage((collision.relativeVelocity.magnitude-.8f)*110);
+            }
+        }
+        void OnTriggerEnter2D(Collider2D other)
+        {
+            if(Kind=="rocket"&&!Dead&&Epoch==Game.Epoch)Detonate();
         }
         public void Damage(float amount)
         {
             if(Dead||Kind=="boulder"||Epoch!=Game.Epoch||!gameObject.activeInHierarchy) return;
             Health-=amount;
+#if UNITY_EDITOR
+            if(Kind=="player"&&UnityEditor.SessionState.GetBool("BlastPuzzle.Validate",false))
+                Debug.Log("UNITY PLAYER damage="+amount+" health="+Health+" position="+Body.position);
+#endif
             if(Health>0) return;
             Dead=true;
             if(Kind=="barrel") Game.QueueBlast(transform.position,1.45f,Epoch);
@@ -106,7 +123,7 @@ namespace BlastPuzzle
                 for(int i=0;i<4;i++)
                 {
                     var bit=Game.Spawn("debris",transform.position,new Vector2(.07f,.12f));
-                    bit.Body.linearVelocity=new Vector2(Random.Range(-1.7f,1.7f),Random.Range(.5f,1.8f));
+                    bit.Body.linearVelocity=new Vector2(Game.RandomRange(-1.7f,1.7f),Game.RandomRange(.5f,1.8f));
                 }
             gameObject.SetActive(false);Destroy(gameObject);
         }
