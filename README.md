@@ -40,6 +40,8 @@ Successful suites print `PASS` messages and exit. Any `SCRIPT ERROR` or failed a
 
 ## Current scope
 
+The requested next target is a closer match to the supplied gameplay video and a 400-level ad-free campaign. See [the proposed expanded design](docs/400-level-design.md) for the recording comparison, fidelity checkpoint and campaign milestones. This expansion is not implemented yet.
+
 This is the approved three-level prototype. It uses 2D procedural toy figures rather than 3D character models. Weapon collections, missions, a reward wheel, a full campaign and Android APK packaging are future milestones. Touch is implemented through Godot's mouse emulation; physical phone testing is still needed.
 
 ## Milestones
