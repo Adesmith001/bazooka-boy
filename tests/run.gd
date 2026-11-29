@@ -11,5 +11,15 @@ func _init() -> void:
 	assert(rules.outcome(1, false, 2, false) == "lost")
 	assert(rules.outcome(1, true, 0, true) == "playing")
 	assert(rules.outcome(1, true, 0, false) == "lost")
+	var levels = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json"))
+	assert(levels is Array and levels.size() == 3)
+	for level in levels:
+		assert(level.shots == 3 and not level.enemies.is_empty())
+		for terrain in level.terrain:
+			assert(terrain.size() == 4 and terrain[2] > 0 and terrain[3] > 0)
+		for block in level.blocks:
+			assert(block.size() == 5 and block[2] > 0 and block[3] > 0)
+			assert(block[4] in ["wood", "stone"])
 	print("PASS: blast falloff, shared trajectory, victory priority, player death, delayed ammo defeat")
+	print("PASS: three valid levels, ammunition and material definitions")
 	quit()

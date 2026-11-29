@@ -146,7 +146,7 @@ func enemies_left() -> int:
 
 func refresh_hud() -> void:
 	level_label.text = "Lvl %d" % (level_index+1)
-	shots_label.text = "● ".repeat(shots) + "○ ".repeat(maxi(0,3-shots))
+	shots_label.text = ""
 	title_label.text = "%02d  /  %s" % [level_index+1,levels[level_index].name]
 	enemy_label.text = "%d ENEMIES" % enemies_left()
 
@@ -349,6 +349,14 @@ func _draw() -> void:
 		draw_rect(Rect2(0,i*10,540,11),Color("49aff6").lerp(Color("d6fff4"),float(i)/96))
 	if levels.is_empty():
 		return
+	draw_style_box(Actor._box(Color(0.14,0.47,0.67,0.32),13),Rect2(194,83,152,47))
+	for i in range(3):
+		draw_set_transform(Vector2(226+i*44,106),0.4)
+		var ammo_color := Color("484e55") if i < shots else Color("d9e9f9")
+		draw_style_box(Actor._box(ammo_color,2),Rect2(-7,-9,14,23))
+		draw_colored_polygon(PackedVector2Array([Vector2(-7,-9),Vector2(-5,-16),Vector2(0,-19),Vector2(5,-16),Vector2(7,-9)]),ammo_color)
+		draw_line(Vector2(-5,8),Vector2(5,8),ammo_color.darkened(0.25),2)
+	draw_set_transform(Vector2.ZERO)
 	for terrain in levels[level_index].terrain:
 		var rect := Rect2(terrain[0],terrain[1],terrain[2],terrain[3])
 		draw_style_box(Actor._box(Color("e9b766"),6),rect)
