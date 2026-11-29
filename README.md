@@ -1,54 +1,29 @@
 # Blast Puzzle
 
-**Active development has switched to Unity at the user's request, with a target of 500 levels across 25 chapters.** Open [UnityGame](UnityGame/README.md) for the C# port and [migration notes](docs/unity-migration.md). The Godot checkpoint below is preserved for reference; its playtest and tests do not validate the Unity version.
+An original, ad-free Unity physics puzzle game inspired by the supplied Bazooka Boy gameplay references. **500 stored levels, 25 chapters, three rockets per puzzle.** Drag toward a target and release to fire. Destroy sand, topple supports, trigger barrels and drop boulders while keeping the blue player safe.
 
-The Unity campaign now contains **500 stored layouts**. Full native replay verification and the Unity phone release are in progress; see [campaign production](docs/campaign-production.md). The original ten-level validation is preserved in [Unity validation](docs/unity-validation.md).
+Unity Personal, original procedural assets and free build tooling only. No ads, purchases, backend or gameplay account. Progress and settings stay on the device.
 
-An original, ad-free physics shooting puzzle game inspired by the supplied gameplay references. Free Godot tooling, original procedural assets, no purchases, no backend and no account.
+## Native iPhone app
 
-## Play on iPhone or iPad
+The native iOS export is complete. A standard macOS GitHub runner compiles the unsigned IPA for this public repository; Windows Sideloadly signs and installs it locally using the owner's Apple account. The app's name is **Blast Puzzle**, bundle ID `com.adesmith.blastpuzzle`. Actual phone installation/play verification is pending.
 
-Open [the phone playtest](https://adesmith001.github.io/bazooka-boy/index.html) in Safari. Let the first level finish loading, then use **Share → Add to Home Screen**. Launch the new icon once while online and let the game load fully before trying airplane mode. The web package caches the engine and game locally for subsequent offline launches.
+See [native installation](docs/native-iphone.md) and [the native build release](https://github.com/Adesmith001/bazooka-boy/releases/tag/native-ios-bc4185cb-77217506). No Apple credentials are uploaded to the repository or build runner. Free Apple signing lasts seven days, so refresh the installed app with the same Apple account and bundle ID to preserve local progress.
 
-This is a Home Screen web app, not an App Store/IPA release. Safari on an actual device still needs user playtesting. Browser storage is local and may be cleared by the browser or by removing site data; progress does not sync between devices. Sound may need an initial tap. Haptics depend on browser/device support.
+## Play and develop in Unity
 
-## Play on Windows
+Open `UnityGame` in Unity Hub with **Unity 6.6 / 6000.6.11f1**, open `Assets/Scenes/Main.unity` and press Play. See [Unity setup](UnityGame/README.md).
 
-Open `project.godot` in Godot 4.7.2 and press **F5**, or run `./launch.ps1`. An explicit executable can be supplied with `./launch.ps1 -GodotPath 'C:/path/to/Godot.exe'`.
+All 500 puzzles are available from **LEVELS**, with 20 per chapter. **RETRY** resets a puzzle; **OPTIONS** pauses and controls sound/haptics. The campaign resumes the last visited level and records best rocket counts.
 
-Drag in the play area toward your target, then release to shoot. Dots preview the flight. Clear every red enemy within three rockets while keeping the blue player safe. The top-left arrow retries; the gear opens options. **LEVELS** makes all ten checkpoint puzzles available for playtesting. Escape cancels aiming or closes a panel.
+## Validation
 
-## Ten-level fidelity checkpoint
-
-- Orthographic 3D toy figures, launchers, shaded sand, beams, barrels and boulders follow the 2D physical bodies.
-- Blasts cut real polygon geometry and collision. Disconnected pieces fall independently; craters remain for later shots.
-- Physical player with modest recoil, left/right aiming, jointed ragdolls, crushing impacts and barrel chains.
-- Ten distinct JSON layouts with saved shot solutions, immediate retries/next-level controls, kill feedback, earned coins and best-shot records.
-- Persistent local settings/progress, pause/resume, and protection from delayed explosions after retry.
-
-![Aiming](docs/aiming.png)
-
-[Gameplay capture](docs/fidelity-demo.mp4) · [Reverse aiming](docs/reverse-aim.png) · [Terrain crater](docs/crater.png) · [Validation](docs/fidelity-validation.md)
-
-## Verify and rebuild
+The full native Unity replay passed **500/500 with authoring disabled**, using saved aiming/release inputs. The [machine-readable certificate](docs/campaign-validation.json) records the source hashes and results. [Campaign production](docs/campaign-production.md) describes the layout families and checks. Device performance and enjoyment still require phone playtesting.
 
 ```powershell
-./tools/check.ps1 -GodotPath 'C:/path/to/Godot.exe'
-godot --path . --script tests/visual.gd
-python tools/fetch_web_template.py
-python tools/build_web.py --godot 'C:/path/to/Godot.exe'
+python tools/check_campaign.py
+dotnet run --project tools/unity-checks/GeometryChecks.csproj
+./tools/validate_unity.ps1 -UnityCli 'C:/path/to/unity.exe' -Campaign -From 1 -To 500
 ```
 
-The check runner fails on Godot script errors as well as process failures. It runs rules/data checks, geometry/trajectory/save checks, simulation checks and all ten saved input replays. Tests use their own local save files. Repeat a replay with `godot --headless --fixed-fps 120 --path . --script tests/playthrough.gd -- seed=101`; use `level=10` to select one level.
-
-The web build uses official single-threaded templates and enables portrait PWA installation. Only the web templates are downloaded, using byte ranges from the official archive. `tools/build_web.py` also includes installation icons and the manifest in the offline cache, and warms the engine cache after the first successful load. Serve `build/web` over localhost or HTTPS, not by opening its HTML as a local file.
-
-`tests/web.cjs` uses Playwright/Chromium (available through the environment or `NODE_PATH`) to check a 390×844 viewport, actual touch drag/release spending ammo, installation metadata and an offline reload. `CHROMIUM_PATH` can select an installed browser executable and `GAME_URL` can select the deployed build. It does not substitute for Safari testing.
-
-`python tools/publish_web.py --publish` publishes the already-built package to `gh-pages` and configures free Pages hosting only for the existing public repository. It uses the existing Git credential helper without printing credentials; no account, paid hosting or Actions workflow is created.
-
-## Next checkpoint
-
-The current target is **500 curated levels**, organized into twenty-five chapters, with more weapons and progression. The Godot delivery below was the ten-level gameplay review checkpoint; Unity is now the active engine. Phone feel/performance and destruction/aiming tuning should be reviewed before expanding through 40, 100, 200 and 500 levels.
-
-See [the approved expansion](docs/400-level-design.md) and [implementation plan](docs/superpowers/plans/2026-11-29-fidelity.md). Major milestones are committed and pushed to GitHub.
+Major milestones are pushed to GitHub. The historical Godot ten-level checkpoint remains at tag `godot-fidelity-checkpoint`; the old Pages web build is not the native Unity app.
