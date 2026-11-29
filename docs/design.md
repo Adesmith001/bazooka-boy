@@ -1,6 +1,6 @@
 # Proposed first playable design
 
-Status: awaiting design approval.
+Status: approved by the user on 2026-11-29. Prioritize the Bazooka Boy gameplay feel and portrait composition.
 
 ## Scope
 
