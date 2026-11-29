@@ -1,6 +1,6 @@
 # 500-level campaign production
 
-Status: **500/500 stored puzzles passed native Unity replay with authoring disabled.** Results and source hashes are in `docs/campaign-validation.json`. The native iOS project has been exported and uploaded; free public GitHub macOS compilation and local Windows installation are the delivery route. Phone launch/performance verification is pending.
+Status: **500/500 stored puzzles passed native Unity replay with authoring disabled.** Results and source hashes are in `docs/campaign-validation.json`. The native app is installed on the owner's iPhone 14 Pro/iOS 26.5; the owner confirmed launch and drag/release shooting on 2026-11-29. The campaign has not been manually played through in full on the phone.
 
 There are 25 chapter families with 20 stored layouts each: arcs, sand steps, barrel lines, timber, roofs, slabs, rocks, shields, islands, reverse aiming, high supports, barrel stairs, stone galleries, arches, rock ridges, split slabs, three target groups, windows, overhangs, elevated launch positions, sand columns, twin decks, hills, mixed demolition and final combinations. Geometry varies platform heights/widths/connectivity, grouping, load-bearing supports, cover and indirect blast opportunities. Names and reflections alone do not establish distinctness.
 

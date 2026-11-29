@@ -9,12 +9,12 @@ User authorized authoring the remaining levels on 2026-11-29. Existing approved 
 - [x] Finish all 500 stored layouts and solution inputs; verify the full campaign and resume/selection behavior.
 - [x] Export a native Unity iOS Xcode project on Windows with the free installed Personal license/iOS module.
 - [x] Compile an unsigned .ipa on a free standard GitHub macOS runner for this PUBLIC repository. Publish release assets, not paid artifact storage; never upload Apple account credentials.
-- [ ] Prepare free Windows sideloading, sign/install using the user's free Apple account, and continue until the user can launch and play the native app. The user has no Mac; target iPhone 14 Pro, iOS 26.5.
-- [ ] Verify actual phone launch/play and push the final milestones. Free Apple signing requires periodic seven-day refresh.
+- [x] Prepare free Windows sideloading, sign/install using the user's free Apple account, and continue until the user can launch and play the native app. The user has no Mac; target iPhone 14 Pro, iOS 26.5.
+- [x] Verify actual phone launch/play and push the final milestones. Free Apple signing requires periodic seven-day refresh.
 
 ## Next Step
 
-The first native install exposed an extra Unity build-only framework that iOS rejected. Corrected package is Downloads/BlastPuzzle-iPhone.ipa; regression/payload checks pass and retained game files match the original. Push the packaging correction, retry local signing/install, and verify actual phone play. The user's Apple account/security actions must be manual.
+User confirmed the corrected native app installed and opens, then confirmed drag/release fires rockets and gameplay works on their iPhone. Record the result, finish checking the corrected CI release, and push the final milestone. No claim of exhaustive phone testing or perfection is implied by this smoke playtest.
 
 ## Validation boundaries
 

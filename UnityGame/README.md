@@ -4,7 +4,7 @@ Open this folder in Unity Hub using **Unity 6.6, 6000.6.11f1**. Unity Personal a
 
 Open `Assets/Scenes/Main.unity` and press Play. The menu **Blast Puzzle → Prepare Playtest** prepares a scene if needed and preserves an existing scene. Use `./tools/build_unity_ios.ps1` from the repository root for the native iOS export after installing iOS Build Support. See [native installation](../docs/native-iphone.md).
 
-All 500 checkpoint/campaign layouts complete through stored aiming/release inputs with native Unity physics and authoring disabled. The [certificate](../docs/campaign-validation.json) records current results and source hashes. Core checks also cover trajectory, crater collision, falling-boulder damage, harmless cosmetic fragments and pause cancellation. Actual iPhone performance and play remain to be verified.
+All 500 checkpoint/campaign layouts complete through stored aiming/release inputs with native Unity physics and authoring disabled. The [certificate](../docs/campaign-validation.json) records current results and source hashes. Core checks also cover trajectory, crater collision, falling-boulder damage, harmless cosmetic fragments and pause cancellation. The owner confirmed native installation, launch and shooting on iPhone 14 Pro/iOS 26.5; broader phone playtesting remains ongoing.
 
 The campaign data is `Assets/Resources/levels.json`. The original ten are preserved in `data/unity-checkpoint.json` at the repository root. Authoring generators require explicit overwrite flags. The game loads stored puzzles; it does not invent layouts at runtime.
 

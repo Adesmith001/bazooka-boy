@@ -1,5 +1,5 @@
 {
-  "status": "package-corrected-awaiting-device-signing",
+  "status": "native-installed-and-playable-user-confirmed",
   "run": "https://github.com/Adesmith001/bazooka-boy/actions/runs/46301266885",
   "sha256": "0723261ee92a6a80046d9d350d3769c2de12350a6c9a25d104156ec825ecd7e7",
   "bytes": 14856677,
@@ -9,8 +9,18 @@
   "executable": "BlastPuzzle",
   "arm64": true,
   "unityFramework": true,
-  "phoneInstallVerified": false,
+  "phoneInstallVerified": true,
   "originalIpaSha256": "3f925c9293b7d588b3055887ce22bc29e22599d34428166834800050c97b1b1b",
   "removedBuildOnlyFramework": "UnityRuntime.framework",
-  "retainedEntriesByteIdentical": true
+  "retainedEntriesByteIdentical": true,
+  "phoneLaunchVerified": true,
+  "phoneShootingVerified": true,
+  "device": "iPhone 14 Pro",
+  "iOS": "26.5",
+  "verificationDate": "2026-11-29",
+  "verificationMethod": "Owner confirmed install/open and drag-release shooting through chat",
+  "fullCampaignManuallyPlayedOnPhone": false,
+  "correctedCiRun": "https://github.com/Adesmith001/bazooka-boy/actions/runs/46303526069",
+  "correctedCiStatus": "success",
+  "publishedIpaSha256": "b74cccbf38135424922f871661cb5603757903c660cd17e462dca38e5ca7c3e6"
 }

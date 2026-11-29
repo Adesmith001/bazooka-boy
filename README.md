@@ -6,7 +6,7 @@ Unity Personal, original procedural assets and free build tooling only. No ads, 
 
 ## Native iPhone app
 
-The native iOS export is complete. A standard macOS GitHub runner compiles the unsigned IPA for this public repository; Windows Sideloadly signs and installs it locally using the owner's Apple account. The app's name is **Blast Puzzle**, bundle ID `com.adesmith.blastpuzzle`. Actual phone installation/play verification is pending.
+The native app is installed and playable on the owner's **iPhone 14 Pro, iOS 26.5**. The owner confirmed launch and drag/release shooting. A standard macOS GitHub runner compiles the unsigned IPA for this public repository; Windows Sideloadly signs and installs it locally using the owner's Apple account. The app's name is **Blast Puzzle**, bundle ID `com.adesmith.blastpuzzle`.
 
 See [native installation](docs/native-iphone.md) and [the native build release](https://github.com/Adesmith001/bazooka-boy/releases/tag/native-ios-bc4185cb-77217506). No Apple credentials are uploaded to the repository or build runner. Free Apple signing lasts seven days, so refresh the installed app with the same Apple account and bundle ID to preserve local progress.
 
@@ -18,7 +18,7 @@ All 500 puzzles are available from **LEVELS**, with 20 per chapter. **RETRY** re
 
 ## Validation
 
-The full native Unity replay passed **500/500 with authoring disabled**, using saved aiming/release inputs. The [machine-readable certificate](docs/campaign-validation.json) records the source hashes and results. [Campaign production](docs/campaign-production.md) describes the layout families and checks. Device performance and enjoyment still require phone playtesting.
+The full native Unity replay passed **500/500 with authoring disabled**, using saved aiming/release inputs. The [machine-readable certificate](docs/campaign-validation.json) records the source hashes and results. [Campaign production](docs/campaign-production.md) describes the layout families and checks. The phone launch/shooting smoke playtest passed; the entire campaign has not been manually played through on the phone.
 
 ```powershell
 python tools/check_campaign.py
