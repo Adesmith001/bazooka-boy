@@ -47,6 +47,6 @@ The web build uses official single-threaded templates and enables portrait PWA i
 
 ## Next checkpoint
 
-The approved target remains **400 curated levels**, organized into twenty chapters, with more weapons and progression. This delivery is the ten-level gameplay review checkpoint. Phone feel/performance and the destruction/aiming tuning should be reviewed before expanding to 40, 100, 200 and 400 levels.
+The current target is **500 curated levels**, organized into twenty-five chapters, with more weapons and progression. The Godot delivery below was the ten-level gameplay review checkpoint; Unity is now the active engine. Phone feel/performance and destruction/aiming tuning should be reviewed before expanding through 40, 100, 200 and 500 levels.
 
 See [the approved expansion](docs/400-level-design.md) and [implementation plan](docs/superpowers/plans/2026-11-29-fidelity.md). Major milestones are committed and pushed to GitHub.

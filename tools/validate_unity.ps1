@@ -10,8 +10,16 @@ $deadline = (Get-Date).AddSeconds($InstallWaitSeconds)
 Write-Output "Waiting for Unity $version to finish its existing installation..."
 do {
     $state = & $UnityCli editors --installed --json | ConvertFrom-Json
-    $installed = @($state.data.items | Where-Object version -EQ $version).Count -gt 0
-    if ($installed) { break }
+    $editorInfo = $state.data.items | Where-Object version -EQ $version | Select-Object -First 1
+    $ready = $false
+    if ($editorInfo) {
+        $editorDirectory = Split-Path -Parent $editorInfo.location
+        $packageManager = Join-Path $editorDirectory 'Data/Resources/PackageManager/Server/UnityPackageManager.exe'
+        $sdk = Join-Path $editorDirectory 'Data/DotNetSdk/sdk'
+        $installing = [bool](Get-Process -Name "UnitySetup64-$version" -ErrorAction SilentlyContinue)
+        $ready = (Test-Path -LiteralPath $packageManager) -and (Test-Path -LiteralPath $sdk) -and -not $installing
+    }
+    if ($ready) { break }
     if ((Get-Date) -ge $deadline) { throw 'The editor is not installed yet. Finish the Hub installation and rerun this command.' }
     Start-Sleep -Seconds 5
 } while ($true)

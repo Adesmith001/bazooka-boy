@@ -30,6 +30,6 @@ using(var campaign=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Com
     var root=campaign.RootElement;
     Check(root.GetProperty("targetLevels").GetInt32()==500,"Campaign target must exceed 400 levels");
     Check(root.GetProperty("chapterCount").GetInt32()*root.GetProperty("levelsPerChapter").GetInt32()==500,"Chapter totals must match the campaign target");
-    Check(!root.GetProperty("advertisements").GetBoolean()&&!root.GetProperty("paidContent").GetBoolean(),"Campaign stays ad-free and free to play");
+    Check(root.GetProperty("offline").GetBoolean()&&!root.GetProperty("advertisements").GetBoolean()&&!root.GetProperty("paidContent").GetBoolean(),"Campaign stays offline, ad-free and free to play");
 }
 Console.WriteLine("PASS: 500-level campaign target, chapter totals and free/offline content settings");

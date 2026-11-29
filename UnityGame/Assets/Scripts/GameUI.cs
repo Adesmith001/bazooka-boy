@@ -67,12 +67,13 @@ namespace BlastPuzzle
         {
             var rect=Rect("Panel",parent,bounds);var image=rect.gameObject.AddComponent<Image>();image.color=color;image.sprite=Rounded;image.type=UnityEngine.UI.Image.Type.Sliced;image.raycastTarget=false;return image;
         }
-        void Button(string value,Rect bounds,UnityEngine.Events.UnityAction action,Transform parent,bool green=false)
+        UnityEngine.UI.Button Button(string value,Rect bounds,UnityEngine.Events.UnityAction action,Transform parent,bool green=false)
         {
             var image=Image(bounds,Visuals.Hex(green?"75d953":"f5f5e9"),parent);image.raycastTarget=true;
             var button=image.gameObject.AddComponent<Button>();button.targetGraphic=image;button.onClick.AddListener(action);
             var text=Label(value,new Rect(0,0,bounds.width,bounds.height),bounds.height<50?13:24,image.transform);
             text.color=Visuals.Hex("263647");Destroy(text.GetComponent<Outline>());
+            return button;
         }
         RectTransform Panel(string title)
         {
@@ -106,12 +107,21 @@ namespace BlastPuzzle
         }
         public void Levels()
         {
+            ShowChapter(Game.Index/20);
+        }
+        void ShowChapter(int chapter)
+        {
             var panel=Panel("LEVELS");
-            for(int i=0;i<Game.Levels.Length;i++)
+            int count=Mathf.CeilToInt(Game.Levels.Length/20f);
+            Label("CHAPTER "+(chapter+1)+" / "+count,new Rect(70,351,400,25),16,panel);
+            for(int offset=0;offset<20&&chapter*20+offset<Game.Levels.Length;offset++)
             {
-                int index=i;Button((i+1).ToString(),new Rect(83+i%5*76,375+i/5*85,65,65),()=>Game.LoadLevel(index),panel,PlayerPrefs.HasKey(Game.ScoreKey(i)));
+                int index=chapter*20+offset;
+                Button((index+1).ToString(),new Rect(87+offset%5*76,385+offset/5*57,58,48),()=>Game.LoadLevel(index),panel,PlayerPrefs.HasKey(Game.ScoreKey(index)));
             }
-            Button("BACK",new Rect(100,589,340,57),()=>{if(Game.State=="playing")Close();else Result();},panel);
+            Button("PREV",new Rect(85,634,100,36),()=>ShowChapter(chapter-1),panel).interactable=chapter>0;
+            Button("BACK",new Rect(210,634,120,36),()=>{if(Game.State=="playing")Close();else Result();},panel);
+            Button("NEXT",new Rect(355,634,100,36),()=>ShowChapter(chapter+1),panel).interactable=chapter+1<count;
         }
         public void Result()
         {
