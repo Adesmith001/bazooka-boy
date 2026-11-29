@@ -1,54 +1,52 @@
 # Blast Puzzle
 
-An original, offline physics shooting puzzle game inspired by the gameplay references supplied for this project.
+**Active development has switched to Unity at the user's request.** Open [UnityGame](UnityGame/README.md) for the C# port and [migration notes](docs/unity-migration.md). The Godot checkpoint below is preserved for reference; its playtest and tests do not validate the Unity version.
 
-## Cost and delivery
+An original, ad-free physics shooting puzzle game inspired by the supplied gameplay references. Free Godot tooling, original procedural assets, no purchases, no backend and no account.
 
-- Use free tools and original assets. No purchases, ads, backend, or paid services.
-- Commit and push to `Adesmith001/bazooka-boy` after every major milestone.
-- Reference screenshots guide the gameplay and portrait composition; publisher branding and advertising are not game assets.
+## Play on iPhone or iPad
 
-## Play
+Open [the phone playtest](https://adesmith001.github.io/bazooka-boy/index.html) in Safari. Let the first level finish loading, then use **Share → Add to Home Screen**. Launch the new icon once while online and let the game load fully before trying airplane mode. The web package caches the engine and game locally for subsequent offline launches.
 
-Open `project.godot` in Godot 4.7.2 and press **F6** with `main.tscn` open, or **F5** to run the project. On this machine, run `./launch.ps1` from PowerShell. To use another Godot executable: `./launch.ps1 -GodotPath 'C:/path/to/Godot.exe'`.
+This is a Home Screen web app, not an App Store/IPA release. Safari on an actual device still needs user playtesting. Browser storage is local and may be cleared by the browser or by removing site data; progress does not sync between devices. Sound may need an initial tap. Haptics depend on browser/device support.
 
-Drag anywhere in the play area toward your target, then release to shoot. A dotted preview follows the rocket's trajectory. Each level gives you three rockets. Eliminate all red enemies while keeping the blue player outside the blast radius. Use the top-left button to retry and the top-right button for sound and haptics options. Escape cancels aiming or closes options.
+## Play on Windows
 
-## First playable milestone
+Open `project.godot` in Godot 4.7.2 and press **F5**, or run `./launch.ps1`. An explicit executable can be supplied with `./launch.ps1 -GodotPath 'C:/path/to/Godot.exe'`.
 
-Godot 4 with typed GDScript and built-in 2D rigid-body physics. A portrait viewport supports mouse and touch: drag to aim, inspect a dotted trajectory, release to fire. Three original JSON-defined levels introduce direct shots, collapsing supports, and explosive chain reactions. Each level has limited ammunition, enemies, victory/defeat feedback, and immediate retry.
+Drag in the play area toward your target, then release to shoot. Dots preview the flight. Clear every red enemy within three rockets while keeping the blue player safe. The top-left arrow retries; the gear opens options. **LEVELS** makes all ten checkpoint puzzles available for playtesting. Escape cancels aiming or closes a panel.
 
-Three levels are implemented: direct hits, a collapsible tower, and explosive barrels. Enemies become jointed ragdolls; blasts damage and push physical blocks. Settings and completion progress save locally. Everything is procedural and runs offline.
+## Ten-level fidelity checkpoint
 
-See [design](docs/design.md), [validation](docs/validation.md) and [implementation plan](docs/superpowers/plans/2026-11-29-prototype.md).
+- Orthographic 3D toy figures, launchers, shaded sand, beams, barrels and boulders follow the 2D physical bodies.
+- Blasts cut real polygon geometry and collision. Disconnected pieces fall independently; craters remain for later shots.
+- Physical player with modest recoil, left/right aiming, jointed ragdolls, crushing impacts and barrel chains.
+- Ten distinct JSON layouts with saved shot solutions, immediate retries/next-level controls, kill feedback, earned coins and best-shot records.
+- Persistent local settings/progress, pause/resume, and protection from delayed explosions after retry.
 
-![Portrait aiming preview](docs/aiming.png)
+![Aiming](docs/aiming.png)
 
-## Tests
+[Gameplay capture](docs/fidelity-demo.mp4) · [Reverse aiming](docs/reverse-aim.png) · [Terrain crater](docs/crater.png) · [Validation](docs/fidelity-validation.md)
 
-Run these commands with your Godot executable (or replace `godot` with its full path):
+## Verify and rebuild
 
 ```powershell
-godot --headless --path . --editor --import --quit
-godot --headless --path . --script tests/run.gd
-godot --headless --path . --script tests/simulation.gd --quit-after 6000
-godot --headless --path . --script tests/playthrough.gd --quit-after 12000
+./tools/check.ps1 -GodotPath 'C:/path/to/Godot.exe'
 godot --path . --script tests/visual.gd
+python tools/fetch_web_template.py
+python tools/build_web.py --godot 'C:/path/to/Godot.exe'
 ```
 
-Successful suites print `PASS` messages and exit. Any `SCRIPT ERROR` or failed assertion is a failure, even if Godot later exits through `--quit-after`. The last command opens a rendering window and updates screenshots. Simulation tests write settings/progress in Godot's local application data folder.
+The check runner fails on Godot script errors as well as process failures. It runs rules/data checks, geometry/trajectory/save checks, simulation checks and all ten saved input replays. Tests use their own local save files. Repeat a replay with `godot --headless --fixed-fps 120 --path . --script tests/playthrough.gd -- seed=101`; use `level=10` to select one level.
 
-## Current scope
+The web build uses official single-threaded templates and enables portrait PWA installation. Only the web templates are downloaded, using byte ranges from the official archive. `tools/build_web.py` also includes installation icons and the manifest in the offline cache, and warms the engine cache after the first successful load. Serve `build/web` over localhost or HTTPS, not by opening its HTML as a local file.
 
-The requested next target is a closer match to the supplied gameplay video and a 400-level ad-free campaign. See [the proposed expanded design](docs/400-level-design.md) for the recording comparison, fidelity checkpoint and campaign milestones. This expansion is not implemented yet.
+`tests/web.cjs` uses Playwright/Chromium (available through the environment or `NODE_PATH`) to check a 390×844 viewport, actual touch drag/release spending ammo, installation metadata and an offline reload. `CHROMIUM_PATH` can select an installed browser executable and `GAME_URL` can select the deployed build. It does not substitute for Safari testing.
 
-This is the approved three-level prototype. It uses 2D procedural toy figures rather than 3D character models. Weapon collections, missions, a reward wheel, a full campaign and Android APK packaging are future milestones. Touch is implemented through Godot's mouse emulation; physical phone testing is still needed.
+`python tools/publish_web.py --publish` publishes the already-built package to `gh-pages` and configures free Pages hosting only for the existing public repository. It uses the existing Git credential helper without printing credentials; no account, paid hosting or Actions workflow is created.
 
-## Milestones
+## Next checkpoint
 
-1. Repository initialized and proposed design recorded.
-2. Godot foundation, data loading, aiming and projectiles.
-3. Explosions, destructible structures, enemies and three playable levels.
-4. Validation, gameplay tuning and documented launch instructions.
+The approved target remains **400 curated levels**, organized into twenty chapters, with more weapons and progression. This delivery is the ten-level gameplay review checkpoint. Phone feel/performance and the destruction/aiming tuning should be reviewed before expanding to 40, 100, 200 and 400 levels.
 
-Later work may add weapons, cosmetics, missions and more levels after the core prototype is reviewed.
+See [the approved expansion](docs/400-level-design.md) and [implementation plan](docs/superpowers/plans/2026-11-29-fidelity.md). Major milestones are committed and pushed to GitHub.

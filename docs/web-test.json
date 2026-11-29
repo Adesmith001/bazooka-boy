@@ -1,0 +1,47 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": "390x844",
+  "touchFiresRocket": true,
+  "offlineReload": true,
+  "manifest": {
+    "background_color": "#49aff6",
+    "display": "standalone",
+    "icons": [
+      {
+        "sizes": "144x144",
+        "src": "index.144x144.png",
+        "type": "image/png"
+      },
+      {
+        "sizes": "180x180",
+        "src": "index.180x180.png",
+        "type": "image/png"
+      },
+      {
+        "sizes": "512x512",
+        "src": "index.512x512.png",
+        "type": "image/png"
+      }
+    ],
+    "name": "Blast Puzzle",
+    "orientation": "portrait",
+    "start_url": "./index.html"
+  },
+  "cachePaths": [
+    "/index.html",
+    "/index.js",
+    "/index.offline.html",
+    "/index.icon.png",
+    "/index.apple-touch-icon.png",
+    "/index.audio.worklet.js",
+    "/index.audio.position.worklet.js",
+    "/index.144x144.png",
+    "/index.180x180.png",
+    "/index.512x512.png",
+    "/index.manifest.json",
+    "/index.png",
+    "/index.pck",
+    "/index.wasm"
+  ],
+  "errors": []
+}
