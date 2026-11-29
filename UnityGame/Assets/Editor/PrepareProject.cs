@@ -38,10 +38,30 @@ namespace BlastPuzzle.Editor
             PlayerSettings.WebGL.decompressionFallback=true;
             PlayerSettings.WebGL.dataCaching=true;
             PlayerSettings.WebGL.nameFilesAsHashes=true;
+            PlayerSettings.WebGL.initialMemorySize=128;
+            PlayerSettings.WebGL.maximumMemorySize=512;
+            PlayerSettings.SplashScreen.show=false;
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Builds/Web");
             var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Scenes/Main.unity"},locationPathName="Builds/Web",target=BuildTarget.WebGL,options=BuildOptions.None});
             if(result.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Unity web build failed: "+result.summary.result);
+        }
+        [MenuItem("Blast Puzzle/Build Native iPhone Project")]
+        public static void BuildIOS()
+        {
+            Create();
+            PlayerSettings.iOS.sdkVersion=iOSSdkVersion.DeviceSDK;
+            PlayerSettings.iOS.targetOSVersionString="15.0";
+            PlayerSettings.iOS.targetDevice=iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.appleEnableAutomaticSigning=false;
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS,ScriptingImplementation.IL2CPP);
+            PlayerSettings.SplashScreen.show=false;
+            var icon=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/AppIcon.png");
+            if(icon)PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown,new[]{icon});
+            AssetDatabase.SaveAssets();Directory.CreateDirectory("Builds/iOS");
+            var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Scenes/Main.unity"},locationPathName="Builds/iOS",target=BuildTarget.iOS,options=BuildOptions.None});
+            if(result.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Unity iOS export failed: "+result.summary.result);
+            Debug.Log("PASS: Native iPhone Xcode project exported");
         }
     }
 }

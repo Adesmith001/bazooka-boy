@@ -62,7 +62,7 @@ namespace BlastPuzzle
             {
                 var group=components[i].Select(index=>remaining[index]).ToList();
                 if(Game.World.GetComponentsInChildren<TerrainBody>().Length>=48) {Pieces.AddRange(group);continue;}
-                var fragment=new GameObject("Detached sand"); fragment.transform.SetParent(transform.parent,false);
+                var fragment=new GameObject("Detached sand");UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(fragment,gameObject.scene);fragment.transform.SetParent(transform.parent,false);
                 fragment.transform.SetPositionAndRotation(transform.position,transform.rotation);
                 var terrain=fragment.AddComponent<TerrainBody>();
                 terrain.Initialize(Game,new Vector2(1,-Bottom*2),Anchored&&TouchesBase(group),group);

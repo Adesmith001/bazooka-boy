@@ -1,4 +1,4 @@
-# 500-level Unity campaign and iPhone delivery
+# 500-level Unity campaign and native iPhone delivery
 
 User authorized authoring the remaining levels on 2026-11-29. Existing approved design: original, ad-free physics puzzles, free tooling, offline phone play, distinct stored layouts with saved input solutions. Target: 500 levels in 25 chapters of 20. No additional approval is needed to implement this scope.
 
@@ -7,12 +7,14 @@ User authorized authoring the remaining levels on 2026-11-29. Existing approved 
 - [x] Author a varied campaign using existing terrain, supports, slabs, boulders, barrels and direct/indirect blast mechanics. Preserve and retune the original ten layouts.
 - [ ] Add structural/duplicate/data checks and native Unity solution authoring/replay support. Validate batches and reject unstable or unsolved layouts.
 - [ ] Finish all 500 stored layouts and solution inputs; verify the full campaign and resume/selection behavior.
-- [ ] Build the Unity web package with portrait, touch, Home Screen installation and offline caching. Verify in a mobile-sized browser.
-- [ ] Publish on existing free GitHub Pages, verify deployed files, document actual device limits and installation steps. Commit/push major milestones.
+- [ ] Export a native Unity iOS Xcode project on Windows with the free installed Personal license/iOS module.
+- [ ] Compile an unsigned .ipa on a free standard GitHub macOS runner for this PUBLIC repository. Publish release assets, not paid artifact storage; never upload Apple account credentials.
+- [ ] Prepare free Windows sideloading, sign/install using the user's free Apple account, and continue until the user can launch and play the native app. The user has no Mac; target iPhone 14 Pro, iOS 26.5.
+- [ ] Verify actual phone launch/play and push the final milestones. Free Apple signing requires periodic seven-day refresh.
 
 ## Next Step
 
-Verify stable initial assemblies, apply accepted native shot inputs, then rerun all 500 stored solutions before exporting the phone build.
+Apply the latest successful 500-level authoring inputs and verify pure replays while installing iOS Build Support. Then export the native iOS project and build an unsigned IPA using the free public-repository macOS runner.
 
 ## Validation boundaries
 

@@ -29,6 +29,17 @@ const fs=require('node:fs');
     await page.screenshot({path:'docs/unity-chapter25.png'});
     await tap(420,580);await page.waitForFunction(()=>window.__blastState.level===500&&!window.__blastState.paused);
     await page.waitForTimeout(1000);await page.screenshot({path:'docs/unity-level500.png'});
+    const finalLevel=JSON.parse(fs.readFileSync('UnityGame/Assets/Resources/levels.json','utf8')).levels[499];
+    for(const shot of finalLevel.solutions){
+      const state=await page.evaluate(()=>window.__blastState);
+      if(state.state==='won')break;
+      const tx=state.playerX*100+Math.cos(shot.angle)*300,ty=-state.playerY*100-Math.sin(shot.angle)*300;
+      await start(point(tx-20,ty));
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(tx,ty)]});
+      await page.waitForTimeout(150);await end();await page.waitForTimeout(shot.wait*1000);
+    }
+    await page.waitForFunction(()=>window.__blastState.state==='won');
+    await page.waitForTimeout(1600);await page.screenshot({path:'docs/unity-campaign-clear.png'});
     await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__blastState?.level===500);
     await page.waitForFunction(()=>document.documentElement.dataset.offlineReady==='true');
     const manifest=await page.evaluate(async()=>(await fetch('index.manifest.json')).json());
@@ -40,7 +51,7 @@ const fs=require('node:fs');
     await page.waitForFunction(()=>window.__blastState?.level===500&&window.__blastState.total===500);
     await page.screenshot({path:'docs/unity-phone-offline.png'});
     if(errors.length)throw Error(errors.join('\n'));
-    fs.writeFileSync('docs/unity-web-test.json',JSON.stringify({browser:await browser.version(),viewport:'390x844',build:release.build,levels:500,touchSpendsAmmo:true,chapter25Selection:true,resumedLevel:500,offlineReload:true,safariDeviceVerified:false,errors},null,2)+'\n');
+    fs.writeFileSync('docs/unity-web-test.json',JSON.stringify({browser:await browser.version(),viewport:'390x844',build:release.build,levels:500,touchSpendsAmmo:true,chapter25Selection:true,campaignClearThroughTouch:true,resumedLevel:500,offlineReload:true,safariDeviceVerified:false,errors},null,2)+'\n');
     console.log('PASS: Unity 500-level web player, real touch shooting, chapter 25, resume, Home Screen metadata and offline reload');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -21,13 +21,14 @@ namespace BlastPuzzle
         }
         [Serializable] public class Report
         {
-            public string unityVersion,status,sourceSha256;
-            public int seed,from,to,authoredCount,passed,failed;
+            public string unityVersion,status,sourceSha256,rulesSha256;
+            public int seed,from,to,step,authoredCount,passed,failed;
             public List<Result> results=new List<Result>();
         }
         Game Game;
         bool Won,Unstable,Authoring,FinishHigh;
         List<ShotData> Played=new List<ShotData>();
+        List<ShotData> Planned=new List<ShotData>();
         int Seed;
         void LateUpdate() {if(Game&&!Game.Paused)Time.timeScale=30;}
         static int Argument(string flag,int fallback)
@@ -40,16 +41,27 @@ namespace BlastPuzzle
             yield return null;
             Game=FindFirstObjectByType<Game>();Game.Sound=false;Game.Haptics=false;
             int from=Argument("-blastFrom",1),to=Argument("-blastTo",Game.Levels.Length);
+            int step=Argument("-blastStep",1);
             Seed=Argument("-blastSeed",47);
-            if(from<1||to<from||to>Game.Levels.Length)throw new ArgumentOutOfRangeException("Campaign range");
+            if(from<1||to<from||to>Game.Levels.Length||step<1)throw new ArgumentOutOfRangeException("Campaign range");
             bool solve=Array.IndexOf(Environment.GetCommandLineArgs(),"-blastSolve")>=0;
             Authoring=solve;
             string path=Path.Combine(Application.dataPath,"../Logs/campaign-"+from+"-"+to+"-seed"+Seed+".json");
             string hash;
             using(var sha=System.Security.Cryptography.SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(Resources.Load<TextAsset>("levels").text))).Replace("-","").ToLowerInvariant();
-            var report=new Report{unityVersion=Application.unityVersion,status="running",sourceSha256=hash,seed=Seed,from=from,to=to,authoredCount=Game.Levels.Length};
+            string rules;
+            using(var bytes=new MemoryStream())
+            {
+                foreach(string file in Directory.GetFiles(Path.Combine(Application.dataPath,"Scripts"),"*.cs").Where(f=>!f.EndsWith("Replay.cs")).OrderBy(f=>Path.GetFileName(f),StringComparer.Ordinal))
+                {
+                    byte[] name=System.Text.Encoding.UTF8.GetBytes(Path.GetFileName(file)),code=System.Text.Encoding.UTF8.GetBytes(File.ReadAllText(file).Replace("\r\n","\n"));
+                    bytes.Write(name,0,name.Length);bytes.WriteByte(0);bytes.Write(code,0,code.Length);bytes.WriteByte(0);
+                }
+                using(var sha=System.Security.Cryptography.SHA256.Create())rules=BitConverter.ToString(sha.ComputeHash(bytes.ToArray())).Replace("-","").ToLowerInvariant();
+            }
+            var report=new Report{unityVersion=Application.unityVersion,status="running",sourceSha256=hash,rulesSha256=rules,seed=Seed,from=from,to=to,step=step,authoredCount=Game.Levels.Length};
             Save(report,path);
-            for(int index=from-1;index<to;index++)
+            for(int index=from-1;index<to;index+=step)
             {
                 var level=Game.Levels[index];
                 var result=new Result{level=index+1,id=level.id,name=level.name};
@@ -76,7 +88,7 @@ namespace BlastPuzzle
                 if(Won)
                 {
                     result.shotsUsed=level.shots-Game.Shots;
-                    result.solutions=Played.ToArray();
+                    result.solutions=Played.Concat(Planned.Skip(Played.Count)).Take(level.shots).ToArray();
                     report.passed++;
                 }
                 else
@@ -96,32 +108,43 @@ namespace BlastPuzzle
         {
             Won=false;Unstable=false;
             Played.Clear();
-            UnityEngine.Random.InitState(Seed+index*31);
             Game.LoadLevel(index);Time.timeScale=30;
-            yield return new WaitForSeconds(2);
+            if(Game.World.GetComponentsInChildren<Rigidbody2D>().Any(b=>b.gameObject.scene!=Game.World.gameObject.scene))throw new Exception("A level body escaped its isolated physics scene");
+            Game.ResetSimulationRandom(Seed+index*31);
+            for(int tick=0;tick<240;tick++)yield return new WaitForFixedUpdate();
             Unstable=Game.State!="playing"||Game.EnemyCount!=Game.Levels[index].enemies.Length;
             if(Unstable)
             {
                 foreach(var body in Game.World.GetComponentsInChildren<Rigidbody2D>())Debug.LogWarning("UNSTABLE level="+(index+1)+" body="+body.name+" position="+body.position+" rotation="+body.rotation);
                 yield break;
             }
-            var planned=new List<ShotData>(sequence);
-            for(int slot=0;slot<planned.Count;slot++)
+            Planned=new List<ShotData>(sequence);
+            if(Authoring&&Planned.Count<Game.Levels[index].shots)
             {
-                var shot=planned[slot];
+                var level=Game.Levels[index];
+                foreach(var target in level.authoringTargets??level.enemies)
+                {
+                    float angle=Angle(Game.Position(level.player),Game.Position(target),false);
+                    if(Planned.All(s=>Mathf.Abs(s.angle-angle)>.04f))Planned.Add(new ShotData{angle=angle,wait=6});
+                    if(Planned.Count==level.shots)break;
+                }
+            }
+            for(int slot=0;slot<Planned.Count;slot++)
+            {
+                var shot=Planned[slot];
                 int before=Game.Shots;
                 Vector2 target=Game.ScreenPoint(Game.PlayerPosition+new Vector2(Mathf.Cos(shot.angle),Mathf.Sin(shot.angle))*3);
                 Game.BeginAim(target-new Vector2(10,0));Game.Aim(target);Game.EndAim(target);
                 if(Game.Shots!=before-1)yield break;
                 Played.Add(shot);
-                float until=Time.time+shot.wait;
-                while(Time.time<until&&Game.State=="playing")yield return null;
+                int ticks=Mathf.RoundToInt(shot.wait/Time.fixedDeltaTime);
+                for(int tick=0;tick<ticks&&Game.State=="playing";tick++)yield return new WaitForFixedUpdate();
                 if(Game.State=="won") {Won=Game.PlayerAlive;yield break;}
                 if(Game.State=="lost")yield break;
-                if(slot==planned.Count-1&&Authoring&&Game.Shots>0)
+                if(slot==Planned.Count-1&&Authoring&&Game.Shots>0)
                 {
                     var remaining=Game.World.GetComponentsInChildren<Actor>().Where(a=>a.Kind=="enemy"&&!a.Dead).OrderBy(a=>Vector2.Distance(a.Body.position,Game.PlayerPosition)).FirstOrDefault();
-                    if(remaining)planned.Add(new ShotData{angle=Angle(Game.PlayerPosition,remaining.Body.position,FinishHigh),wait=6});
+                    if(remaining)Planned.Add(new ShotData{angle=Angle(Game.PlayerPosition,remaining.Body.position,FinishHigh),wait=6});
                 }
             }
         }

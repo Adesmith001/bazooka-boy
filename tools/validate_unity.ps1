@@ -7,6 +7,7 @@ param(
     [int]$From = 1,
     [int]$To = 500,
     [int]$Seed = 47,
+    [int]$Step = 1,
     [switch]$Solve
 )
 $ErrorActionPreference = 'Stop'
@@ -44,7 +45,7 @@ $editorArguments = @('-batchmode','-projectPath',('"'+$project+'"'),'-logFile',(
 if ($CapturePath) { $editorArguments += @('-blastCapture',('"'+[System.IO.Path]::GetFullPath($CapturePath)+'"')) } else { $editorArguments += '-nographics' }
 if ($Level -gt 0) { $editorArguments += @('-blastLevel',$Level) }
 if ($Campaign) {
-    $editorArguments += @('-blastCampaign','-blastFrom',$From,'-blastTo',$To,'-blastSeed',$Seed)
+    $editorArguments += @('-blastCampaign','-blastFrom',$From,'-blastTo',$To,'-blastSeed',$Seed,'-blastStep',$Step)
     if ($Solve) { $editorArguments += '-blastSolve' }
 }
 $editorProcess = Start-Process -FilePath $editorInfo.location -ArgumentList $editorArguments -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath

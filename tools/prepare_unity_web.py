@@ -12,6 +12,8 @@ source=ROOT/'UnityGame/Assets/Resources/levels.json'
 source_hash=hashlib.sha256(source.read_bytes()).hexdigest()
 assert report['status']=='passed' and report['passed']==500 and report['failed']==0,'All 500 native replays must pass before packaging'
 assert report['sourceSha256']==source_hash,'Native validation does not match the current campaign JSON'
+rules=b''.join(p.name.encode()+b'\0'+p.read_text(encoding='utf-8').encode()+b'\0' for p in sorted((ROOT/'UnityGame/Assets/Scripts').glob('*.cs')) if not p.name.endswith('Replay.cs'))
+assert report['rulesSha256']==hashlib.sha256(rules).hexdigest(),'Native validation does not match current gameplay code'
 resources=sorted(p for p in BUILD.rglob('*') if p.is_file())
 assert resources,'Export the Unity web build first'
 def choose(suffixes):

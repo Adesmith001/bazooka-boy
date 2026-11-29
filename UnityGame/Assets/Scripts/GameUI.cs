@@ -125,12 +125,13 @@ namespace BlastPuzzle
         }
         public void Result()
         {
-            var panel=Panel(Game.State=="won"?"LEVEL CLEAR!":"TRY AGAIN");
+            bool complete=Game.State=="won"&&Game.Index==Game.Levels.Length-1;
+            var panel=Panel(complete?"CAMPAIGN CLEAR!":Game.State=="won"?"LEVEL CLEAR!":"TRY AGAIN");
             // Keep the aftermath moving behind the result panel.
             Game.Pause(false);
-            Label(Game.State=="won"?"Nice shot. Big consequences.":"Every rocket counts.",new Rect(60,380,420,40),20,panel);
+            Label(complete?Game.Levels.Length+" puzzles. Great shooting.":Game.State=="won"?"Nice shot. Big consequences.":"Every rocket counts.",new Rect(60,380,420,40),20,panel);
             Label((Game.Levels[Game.Index].shots-Game.Shots)+" / "+Game.Levels[Game.Index].shots+" rockets used | "+Game.Coins+" coins",new Rect(70,438,400,35),19,panel);
-            Button(Game.State=="won"?"NEXT LEVEL":"PLAY AGAIN",new Rect(95,506,350,64),()=>Game.LoadLevel(Game.Index+(Game.State=="won"?1:0)),panel,true);
+            Button(complete?"REPLAY CAMPAIGN":Game.State=="won"?"NEXT LEVEL":"PLAY AGAIN",new Rect(95,506,350,64),()=>Game.LoadLevel(Game.Index+(Game.State=="won"?1:0)),panel,true);
             Button("RETRY LEVEL",new Rect(95,592,350,54),()=>Game.LoadLevel(Game.Index),panel);
         }
     }

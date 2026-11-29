@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 namespace BlastPuzzle
 {
@@ -35,9 +36,14 @@ namespace BlastPuzzle
         int Kills;
         AudioSource Audio;
         AudioClip BlastSound;
+        System.Random SimulationRandom;
+        Scene LevelScene;
+        PhysicsScene2D LevelPhysics;
+        public void ResetSimulationRandom(int seed) {SimulationRandom=new System.Random(seed);}
+        public float RandomRange(float min,float max)=>min+(float)SimulationRandom.NextDouble()*(max-min);
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")] static extern void BlastReport(string json);
-        [Serializable] class WebStatus {public int level,total,shots,enemies,chapter;public bool aiming,paused,playerAlive;public string state;}
+        [Serializable] class WebStatus {public int level,total,shots,enemies,chapter;public float playerX,playerY;public bool aiming,paused,playerAlive;public string state;}
         float NextWebReport;
 #endif
 
@@ -49,6 +55,7 @@ namespace BlastPuzzle
         void Awake()
         {
             Application.runInBackground=true;
+            Application.targetFrameRate=60;
 #if UNITY_EDITOR
             if(UnityEditor.SessionState.GetBool("BlastPuzzle.Validate",false))SavePrefix="validation-";
 #endif
@@ -83,9 +90,14 @@ namespace BlastPuzzle
         public void LoadLevel(int index)
         {
             StopAllCoroutines();Epoch++;Paused=false;Time.timeScale=1;Aiming=false;
-            if(World) {World.gameObject.SetActive(false);Destroy(World.gameObject);}
-            World=new GameObject("Level").transform;World.SetParent(transform,false);
+            if(World)World.gameObject.SetActive(false);
+            if(LevelScene.IsValid()&&LevelScene.isLoaded)SceneManager.UnloadSceneAsync(LevelScene);
+            LevelScene=SceneManager.CreateScene("BlastPuzzleLevel-"+Epoch,new CreateSceneParameters(LocalPhysicsMode.Physics2D));
+            LevelPhysics=LevelScene.GetPhysicsScene2D();
+            World=new GameObject("Level").transform;
+            SceneManager.MoveGameObjectToScene(World.gameObject,LevelScene);
             Index=((index%Levels.Length)+Levels.Length)%Levels.Length;var level=Levels[Index];Shots=level.shots;
+            ResetSimulationRandom(47+Index*31);
             PlayerAlive=true;State="playing";ShotTime=10;QuietTime=0;Kills=0;
             foreach(var area in level.terrain)
                 Terrain(Position(area.x+area.width/2,area.y+area.height/2),new Vector2(area.width,area.height)/100,true);
@@ -118,12 +130,12 @@ namespace BlastPuzzle
         }
         void Terrain(Vector2 point,Vector2 size,bool anchored)
         {
-            var obj=new GameObject(anchored?"Sand terrain":"Movable slab");obj.transform.SetParent(World,false);obj.transform.position=point;
+            var obj=new GameObject(anchored?"Sand terrain":"Movable slab");SceneManager.MoveGameObjectToScene(obj,LevelScene);obj.transform.SetParent(World,false);obj.transform.position=point;
             obj.AddComponent<TerrainBody>().Initialize(this,size,anchored);
         }
         public Actor Spawn(string kind,Vector2 point,Vector2 size,Color? color=null)
         {
-            var obj=new GameObject(kind);obj.transform.SetParent(World,false);obj.transform.position=point;
+            var obj=new GameObject(kind);SceneManager.MoveGameObjectToScene(obj,LevelScene);obj.transform.SetParent(World,false);obj.transform.position=point;
             var actor=obj.AddComponent<Actor>();actor.Initialize(this,kind,size,color);return actor;
         }
         void Update()
@@ -153,7 +165,7 @@ namespace BlastPuzzle
             if(Time.unscaledTime>=NextWebReport)
             {
                 NextWebReport=Time.unscaledTime+.2f;
-                BlastReport(JsonUtility.ToJson(new WebStatus{level=Index+1,total=Levels.Length,shots=Shots,enemies=EnemyCount,chapter=Index/20+1,aiming=Aiming,paused=Paused,playerAlive=PlayerAlive,state=State}));
+                BlastReport(JsonUtility.ToJson(new WebStatus{level=Index+1,total=Levels.Length,shots=Shots,enemies=EnemyCount,chapter=Index/20+1,playerX=PlayerPosition.x,playerY=PlayerPosition.y,aiming=Aiming,paused=Paused,playerAlive=PlayerAlive,state=State}));
             }
 #endif
         }
@@ -188,7 +200,7 @@ namespace BlastPuzzle
             {
                 float time=(i+1)*.035f;
                 Vector2 point=origin+AimDirection*Speed*time+Physics2D.gravity*.5f*time*time;
-                if(drawing&&Physics2D.Linecast(previous,point,1<<0).collider) drawing=false;
+                if(drawing&&LevelPhysics.Raycast(previous,point-previous,Vector2.Distance(previous,point),1<<0).collider) drawing=false;
                 Dots[i].gameObject.SetActive(drawing);
                 if(drawing) Dots[i].position=new Vector3(point.x,point.y,-.5f);
                 previous=point;
@@ -196,7 +208,9 @@ namespace BlastPuzzle
         }
         void FixedUpdate()
         {
-            if(State!="playing"||Paused||!World) return;
+            if(Paused||!World)return;
+            if(LevelPhysics.IsValid())LevelPhysics.Simulate(Time.fixedDeltaTime);
+            if(State!="playing")return;
             ShotTime+=Time.fixedDeltaTime;
             bool moving=World.GetComponentsInChildren<Rigidbody2D>().Any(b=>b.bodyType==RigidbodyType2D.Dynamic&&b.linearVelocity.magnitude>.16f&&(!b.TryGetComponent<Actor>(out var a)||a.Kind!="debris"));
             QuietTime=moving||HasRocket?0:QuietTime+Time.fixedDeltaTime;
@@ -231,7 +245,7 @@ namespace BlastPuzzle
                 if(power<=0) continue;
                 Vector2 direction=(actor.Body.position-point).normalized;
                 actor.Body.AddForce((direction+Vector2.up*.45f)*power*4.8f*Mathf.Sqrt(actor.Body.mass),ForceMode2D.Impulse);
-                actor.Body.AddTorque(UnityEngine.Random.Range(-1,1)*power,ForceMode2D.Impulse);
+                actor.Body.AddTorque(RandomRange(-1f,1f)*power,ForceMode2D.Impulse);
                 actor.Damage(power*190);
             }
             StartCoroutine(BlastEffect(point,radius));
@@ -251,7 +265,7 @@ namespace BlastPuzzle
             for(int i=0;i<parts.Length;i++)
             {
                 parts[i]=Spawn("debris",point+offsets[i],i==0?new Vector2(.16f,.16f):new Vector2(.08f,.2f),color);
-                parts[i].Body.linearVelocity=velocity+new Vector2(UnityEngine.Random.Range(-.25f,.25f),.5f);
+                parts[i].Body.linearVelocity=velocity+new Vector2(RandomRange(-.25f,.25f),.5f);
             }
             for(int i=0;i<parts.Length;i++) if(i!=1)
             {

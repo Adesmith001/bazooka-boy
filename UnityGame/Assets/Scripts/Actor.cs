@@ -59,6 +59,7 @@ namespace BlastPuzzle
                 }
             }
             collider.sharedMaterial=Game.ContactMaterial;
+            if(kind=="rocket")collider.isTrigger=true;
         }
 
         void FixedUpdate()
@@ -98,6 +99,10 @@ namespace BlastPuzzle
                 Damage((collision.relativeVelocity.magnitude-.8f)*110);
             }
         }
+        void OnTriggerEnter2D(Collider2D other)
+        {
+            if(Kind=="rocket"&&!Dead&&Epoch==Game.Epoch)Detonate();
+        }
         public void Damage(float amount)
         {
             if(Dead||Kind=="boulder"||Epoch!=Game.Epoch||!gameObject.activeInHierarchy) return;
@@ -118,7 +123,7 @@ namespace BlastPuzzle
                 for(int i=0;i<4;i++)
                 {
                     var bit=Game.Spawn("debris",transform.position,new Vector2(.07f,.12f));
-                    bit.Body.linearVelocity=new Vector2(Random.Range(-1.7f,1.7f),Random.Range(.5f,1.8f));
+                    bit.Body.linearVelocity=new Vector2(Game.RandomRange(-1.7f,1.7f),Game.RandomRange(.5f,1.8f));
                 }
             gameObject.SetActive(false);Destroy(gameObject);
         }
