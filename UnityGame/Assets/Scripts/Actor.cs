@@ -19,6 +19,7 @@ namespace BlastPuzzle
             Game=game; Epoch=game.Epoch; Kind=kind; Size=size;
             Body=gameObject.AddComponent<Rigidbody2D>();
             Body.mass=kind=="enemy"||kind=="player"?.8f:Mathf.Max(.4f,size.x*size.y/.18f);
+            if(kind=="debris")Body.mass=.03f;
             Body.collisionDetectionMode=CollisionDetectionMode2D.Continuous;
             Body.linearDamping=kind=="rocket"?0:.1f;
             Body.angularDamping=.5f;
@@ -87,7 +88,8 @@ namespace BlastPuzzle
         {
             if(Dead||Epoch!=Game.Epoch) return;
             if(Kind=="rocket") {Detonate();return;}
-            if(Age>.6f&&(Kind=="enemy"||Kind=="player"||Kind=="barrel")&&collision.relativeVelocity.magnitude>1.15f)
+            bool cosmetic=collision.gameObject.TryGetComponent<Actor>(out var other)&&other.Kind=="debris";
+            if(!cosmetic&&Age>.6f&&(Kind=="enemy"||Kind=="player"||Kind=="barrel")&&collision.relativeVelocity.magnitude>1.15f)
             {
 #if UNITY_EDITOR
                 if(UnityEditor.SessionState.GetBool("BlastPuzzle.Validate",false))

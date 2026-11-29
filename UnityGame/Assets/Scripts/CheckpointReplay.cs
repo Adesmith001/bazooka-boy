@@ -49,18 +49,27 @@ namespace BlastPuzzle
             var terrain=block.AddComponent<TerrainBody>();terrain.Initialize(game,new Vector2(2,1.6f),true);
             terrain.Carve(new Vector2(2.7f,-3),.58f);
             yield return new WaitForFixedUpdate();
-            var collider=terrain.GetComponent<PolygonCollider2D>();
+            var collider=terrain.GetComponent<CompositeCollider2D>();
             if(collider.OverlapPoint(new Vector2(2.7f,-3))||!collider.OverlapPoint(new Vector2(3.34f,-3))) {Fail("Crater collision does not match visible geometry");yield break;}
             block.SetActive(false);Destroy(block);
             var targetActor=game.Spawn("enemy",new Vector2(1.5f,-7.35f),new Vector2(.18f,.5f));
             game.Spawn("boulder",new Vector2(1.5f,-5.6f),new Vector2(.56f,.56f));
             yield return new WaitForSeconds(2);
             if(targetActor&&!targetActor.Dead) {Fail("Falling boulder must crush an enemy");yield break;}
+            game.LoadLevel(0);Time.timeScale=5;
+            var protectedActor=game.Spawn("enemy",new Vector2(1.5f,-7.35f),new Vector2(.18f,.5f));
+            yield return new WaitForSeconds(.8f);
+            var cosmetic=game.Spawn("debris",new Vector2(1.5f,-6.6f),new Vector2(.07f,.12f));
+            cosmetic.Body.linearVelocity=Vector2.down*4;
+            yield return new WaitForSeconds(.7f);
+            if(!protectedActor||protectedActor.Dead) {Fail("Cosmetic fragments must not kill a character");yield break;}
+            Debug.Log("PASS: cosmetic fragments do not deal crushing damage");
             game.Aiming=true;game.Pause(true);
             if(game.Aiming) {Fail("Pause must cancel aiming");yield break;}
             game.Pause(false);
             Debug.Log("PASS: Unity trajectory, crater collision, crushing damage and pause cancellation");
-            for(int index=0;index<game.Levels.Length;index++)
+            int replayCount=selectedLevel>=0?game.Levels.Length:Mathf.Min(game.Campaign.checkpointLevels,game.Levels.Length);
+            for(int index=0;index<replayCount;index++)
             {
                 if(selectedLevel>=0&&index!=selectedLevel)continue;
                 game.LoadLevel(index);Time.timeScale=5;

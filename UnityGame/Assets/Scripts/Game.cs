@@ -35,6 +35,11 @@ namespace BlastPuzzle
         int Kills;
         AudioSource Audio;
         AudioClip BlastSound;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void BlastReport(string json);
+        [Serializable] class WebStatus {public int level,total,shots,enemies,chapter;public bool aiming,paused,playerAlive;public string state;}
+        float NextWebReport;
+#endif
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -70,7 +75,7 @@ namespace BlastPuzzle
             var samples=new float[11025];var random=new System.Random(11);
             for(int i=0;i<samples.Length;i++) samples[i]=(float)((random.NextDouble()*2-1)*Math.Pow(1-(float)i/samples.Length,3)*.4);
             BlastSound=AudioClip.Create("Blast",samples.Length,1,22050,false);BlastSound.SetData(samples,0);
-            LoadLevel(0);
+            LoadLevel(SavePrefix=="validation-"?0:Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix+"current-level",0),0,Levels.Length-1));
         }
         public static Vector2 Position(Vector2 pixel)=>new Vector2(pixel.x/100,-pixel.y/100);
         public static Vector2 Position(float x,float y)=>Position(new Vector2(x,y));
@@ -80,7 +85,7 @@ namespace BlastPuzzle
             StopAllCoroutines();Epoch++;Paused=false;Time.timeScale=1;Aiming=false;
             if(World) {World.gameObject.SetActive(false);Destroy(World.gameObject);}
             World=new GameObject("Level").transform;World.SetParent(transform,false);
-            Index=(index+Levels.Length)%Levels.Length;var level=Levels[Index];Shots=level.shots;
+            Index=((index%Levels.Length)+Levels.Length)%Levels.Length;var level=Levels[Index];Shots=level.shots;
             PlayerAlive=true;State="playing";ShotTime=10;QuietTime=0;Kills=0;
             foreach(var area in level.terrain)
                 Terrain(Position(area.x+area.width/2,area.y+area.height/2),new Vector2(area.width,area.height)/100,true);
@@ -90,8 +95,26 @@ namespace BlastPuzzle
             foreach(var barrel in level.barrels) Spawn("barrel",Position(barrel),new Vector2(.26f,.42f));
             foreach(var rock in level.boulders) Spawn("boulder",Position(rock.x,rock.y),Vector2.one*rock.radius/50);
             Player=Spawn("player",Position(level.player),new Vector2(.18f,.5f));
+            // Authored pieces begin supported and at rest. A blast, contact or
+            // removed support wakes the connected bodies through normal physics.
+            Physics2D.SyncTransforms();
+            foreach(var body in World.GetComponentsInChildren<Rigidbody2D>())
+                if(body.bodyType==RigidbodyType2D.Dynamic)body.Sleep();
+            StartCoroutine(RestInitialAssembly(Epoch));
             AimAngle=level.player.x<270?.65f:Mathf.PI-.65f;
             UI.Close();UI.Refresh();
+            PlayerPrefs.SetInt(SavePrefix+"current-level",Index);PlayerPrefs.Save();
+        }
+        IEnumerator RestInitialAssembly(int epoch)
+        {
+            // Creating the first contact manifolds wakes freshly loaded bodies.
+            // Establish those contacts before applying the authored rest state.
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            if(epoch!=Epoch||Shots!=Levels[Index].shots||HasRocket||State!="playing")yield break;
+            foreach(var body in World.GetComponentsInChildren<Rigidbody2D>())
+                if(body.bodyType==RigidbodyType2D.Dynamic)
+                {body.linearVelocity=Vector2.zero;body.angularVelocity=0;body.Sleep();}
         }
         void Terrain(Vector2 point,Vector2 size,bool anchored)
         {
@@ -126,6 +149,13 @@ namespace BlastPuzzle
                 }
             }
             UpdateDots();UI.Refresh();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(Time.unscaledTime>=NextWebReport)
+            {
+                NextWebReport=Time.unscaledTime+.2f;
+                BlastReport(JsonUtility.ToJson(new WebStatus{level=Index+1,total=Levels.Length,shots=Shots,enemies=EnemyCount,chapter=Index/20+1,aiming=Aiming,paused=Paused,playerAlive=PlayerAlive,state=State}));
+            }
+#endif
         }
         public void BeginAim(Vector2 screen,bool overUI=false)
         {

@@ -2,7 +2,7 @@
 
 **Active development has switched to Unity at the user's request, with a target of 500 levels across 25 chapters.** Open [UnityGame](UnityGame/README.md) for the C# port and [migration notes](docs/unity-migration.md). The Godot checkpoint below is preserved for reference; its playtest and tests do not validate the Unity version.
 
-Unity now compiles and passes all ten native checkpoint replays; see [Unity validation](docs/unity-validation.md). The other 490 levels and the Unity phone export are still pending.
+The Unity campaign now contains **500 stored layouts**. Full native replay verification and the Unity phone release are in progress; see [campaign production](docs/campaign-production.md). The original ten-level validation is preserved in [Unity validation](docs/unity-validation.md).
 
 An original, ad-free physics shooting puzzle game inspired by the supplied gameplay references. Free Godot tooling, original procedural assets, no purchases, no backend and no account.
 

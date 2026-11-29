@@ -33,6 +33,12 @@ namespace BlastPuzzle.Editor
         public static void BuildWeb()
         {
             if(!File.Exists("Assets/Scenes/Main.unity"))Create();
+            PlayerSettings.WebGL.threadsSupport=false;
+            PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback=true;
+            PlayerSettings.WebGL.dataCaching=true;
+            PlayerSettings.WebGL.nameFilesAsHashes=true;
+            AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Builds/Web");
             var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Scenes/Main.unity"},locationPathName="Builds/Web",target=BuildTarget.WebGL,options=BuildOptions.None});
             if(result.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Unity web build failed: "+result.summary.result);

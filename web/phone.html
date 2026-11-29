@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#49aff6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Blast Puzzle">
+  <link rel="manifest" href="index.manifest.json">
+  <link rel="apple-touch-icon" href="app-icon180.png">
+  <link rel="icon" href="app-icon512.png">
+  <title>Blast Puzzle</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172b3c;font-family:system-ui,sans-serif;overscroll-behavior:none}
+    main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+    #canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+    #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#49aff6;color:white;gap:14px;text-align:center;padding:30px}
+    #loading img{width:110px;height:110px;border-radius:24px}h1{margin:0;font-size:32px}#progress{font-size:18px}small{max-width:260px;line-height:1.5}
+    #notice{display:none;position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:16px;background:#f5f5e9;color:#263647;border:0;font:600 14px system-ui;max-width:90%;text-align:center}
+  </style>
+</head>
+<body>
+  <main><canvas id="canvas" tabindex="0" aria-label="Blast Puzzle game: drag to aim and release to shoot"></canvas></main>
+  <div id="loading"><img src="app-icon512.png" alt=""><h1>BLAST PUZZLE</h1><span id="progress">Loading…</span><small>500 puzzles. No ads.<br>The first download takes a little longer.</small></div>
+  <button id="notice" type="button"></button>
+  <script>
+    const RELEASE=__RELEASE__;
+    const canvas=document.getElementById('canvas'),progress=document.getElementById('progress'),notice=document.getElementById('notice');
+    window.render_game_to_text=()=>JSON.stringify(window.__blastState||{state:'loading'});
+    const hadController=!!navigator.serviceWorker?.controller;
+    let updateShown=false;
+    function message(text,persistent=false){notice.textContent=text;notice.style.display='block';if(!persistent)setTimeout(()=>{if(!updateShown)notice.style.display='none'},3500)}
+    async function cacheOffline(){
+      if(!('serviceWorker' in navigator))return;
+      const registration=await navigator.serviceWorker.register('index.service.worker.js',{updateViaCache:'none'});
+      const worker=registration.installing||registration.waiting;
+      if(worker&&worker.state!=='activated')await new Promise((resolve,reject)=>worker.addEventListener('statechange',()=>{
+        if(worker.state==='activated')resolve();else if(worker.state==='redundant')reject(Error('Offline download did not finish'));
+      }));
+      await navigator.serviceWorker.ready;
+      const cache=await caches.open(RELEASE.cache);
+      if((await cache.keys()).length<RELEASE.files.length)throw Error('Offline files are incomplete');
+      document.documentElement.dataset.offlineReady='true';
+      if(!updateShown)message('Saved for offline play');
+    }
+    navigator.serviceWorker?.addEventListener('controllerchange',()=>{
+      if(hadController){updateShown=true;message('Update ready · tap to restart',true);notice.onclick=()=>location.reload()}
+    });
+    const loader=document.createElement('script');loader.src=RELEASE.loader;
+    loader.onload=()=>createUnityInstance(canvas,{
+      ...RELEASE.config,devicePixelRatio:Math.min(2,window.devicePixelRatio||1),
+      showBanner:(text,type)=>{if(type==='error'){progress.textContent='Could not start the game. Please reload.';console.error(text)}}
+    },value=>progress.textContent='Loading '+Math.round(value*100)+'%').then(instance=>{
+      window.unityInstance=instance;
+      document.getElementById('loading').remove();document.documentElement.dataset.engineReady='true';canvas.focus();
+      cacheOffline().catch(error=>{console.warn(error);message('Offline save did not finish. You can still play online.')});
+    }).catch(error=>{progress.textContent='Could not start the game. Please reload.';console.error(error)});
+    loader.onerror=()=>{progress.textContent='Download interrupted. Please reload while online.'};
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>

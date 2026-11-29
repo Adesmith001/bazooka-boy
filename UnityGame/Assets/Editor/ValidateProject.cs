@@ -27,7 +27,11 @@ namespace BlastPuzzle.Editor
         static void Changed(PlayModeStateChange state)
         {
             if(state==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("BlastPuzzle.Validate",false))
-                new GameObject("Checkpoint validation").AddComponent<CheckpointReplay>();
+            {
+                var runner=new GameObject("Native gameplay validation");
+                if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-blastCampaign")>=0)runner.AddComponent<CampaignReplay>();
+                else runner.AddComponent<CheckpointReplay>();
+            }
         }
     }
 }
