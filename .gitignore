@@ -3,3 +3,15 @@ build/
 exports/
 *.tmp
 .DS_Store
+UnityGame/Library/
+UnityGame/Temp/
+UnityGame/Obj/
+UnityGame/Logs/
+UnityGame/UserSettings/
+UnityGame/Builds/
+UnityGame/MemoryCaptures/
+UnityGame/.vs/
+UnityGame/*.csproj
+UnityGame/*.sln
+**/bin/
+**/obj/
