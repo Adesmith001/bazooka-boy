@@ -1,0 +1,32 @@
+name: Native iPhone app (free public runner)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/ios-native.yml
+      - native-build/input.json
+      - native-build/build_ios.sh
+
+permissions:
+  contents: write
+
+jobs:
+  native-ios:
+    # Standard public-repository runners are free. Never run this on a private repo.
+    if: github.repository == 'Adesmith001/bazooka-boy' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the exact public source revision
+        shell: bash
+        run: |
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth 1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Compile and publish native unsigned IPA
+        shell: bash
+        run: bash native-build/build_ios.sh

@@ -23,6 +23,7 @@ namespace BlastPuzzle
         {
             public string unityVersion,status,sourceSha256,rulesSha256;
             public int seed,from,to,step,authoredCount,passed,failed;
+            public bool authoring;
             public List<Result> results=new List<Result>();
         }
         Game Game;
@@ -59,7 +60,7 @@ namespace BlastPuzzle
                 }
                 using(var sha=System.Security.Cryptography.SHA256.Create())rules=BitConverter.ToString(sha.ComputeHash(bytes.ToArray())).Replace("-","").ToLowerInvariant();
             }
-            var report=new Report{unityVersion=Application.unityVersion,status="running",sourceSha256=hash,rulesSha256=rules,seed=Seed,from=from,to=to,step=step,authoredCount=Game.Levels.Length};
+            var report=new Report{unityVersion=Application.unityVersion,status="running",sourceSha256=hash,rulesSha256=rules,seed=Seed,from=from,to=to,step=step,authoredCount=Game.Levels.Length,authoring=solve};
             Save(report,path);
             for(int index=from-1;index<to;index+=step)
             {
