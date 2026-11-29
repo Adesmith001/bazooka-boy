@@ -11,6 +11,7 @@ namespace BlastPuzzle
     {
         public const float Speed=6.8f;
         public LevelData[] Levels;
+        public CampaignData Campaign;
         public int Index,Shots,Epoch;
         public Transform World;
         public Actor Player;
@@ -24,6 +25,8 @@ namespace BlastPuzzle
         public bool HasRocket=>World&&World.GetComponentsInChildren<Actor>().Any(a=>a.Kind=="rocket"&&!a.Dead);
         public bool Sound=true,Haptics=true;
         public int Coins;
+        public string SavePrefix="";
+        public string ScoreKey(int index)=>SavePrefix+"best-"+index;
         Camera Camera;
         GameUI UI;
         Transform[] Dots;
@@ -40,17 +43,22 @@ namespace BlastPuzzle
         }
         void Awake()
         {
+            Application.runInBackground=true;
+#if UNITY_EDITOR
+            if(UnityEditor.SessionState.GetBool("BlastPuzzle.Validate",false))SavePrefix="validation-";
+#endif
             Levels=JsonUtility.FromJson<LevelCollection>(Resources.Load<TextAsset>("levels").text).levels;
+            Campaign=JsonUtility.FromJson<CampaignData>(Resources.Load<TextAsset>("campaign").text);
             Physics2D.gravity=new Vector2(0,-3.2f);Time.fixedDeltaTime=1f/120;
             Physics2D.IgnoreLayerCollision(9,9);Physics2D.IgnoreLayerCollision(8,9);
             Physics2D.IgnoreLayerCollision(10,10);Physics2D.IgnoreLayerCollision(9,10);
             ContactMaterial=new PhysicsMaterial2D{friction=.8f,bounciness=.05f};
-            Sound=PlayerPrefs.GetInt("sound",1)==1;Haptics=PlayerPrefs.GetInt("haptics",1)==1;Coins=PlayerPrefs.GetInt("coins",0);
+            Sound=PlayerPrefs.GetInt(SavePrefix+"sound",1)==1;Haptics=PlayerPrefs.GetInt(SavePrefix+"haptics",1)==1;Coins=PlayerPrefs.GetInt(SavePrefix+"coins",0);
             var cameraObject=new GameObject("Side camera"); Camera=cameraObject.AddComponent<Camera>();
             Camera.orthographic=true;Camera.orthographicSize=4.8f;Camera.transform.position=new Vector3(2.7f,-4.8f,-20);
             Camera.backgroundColor=Visuals.Hex("49aff6");Camera.clearFlags=CameraClearFlags.SolidColor;
             var sky=Visuals.Primitive(transform,PrimitiveType.Quad,new Vector3(2.7f,-4.8f,5),new Vector3(5.4f,9.6f,1),Color.white);
-            sky.GetComponent<Renderer>().sharedMaterial=new Material(Shader.Find("BlastPuzzle/Sky"));
+            sky.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Sky"));
             Camera.gameObject.AddComponent<AudioListener>();
             var light=new GameObject("Sun").AddComponent<Light>();light.type=LightType.Directional;
             light.transform.rotation=Quaternion.Euler(35,-35,0);light.intensity=1.1f;
@@ -66,6 +74,7 @@ namespace BlastPuzzle
         }
         public static Vector2 Position(Vector2 pixel)=>new Vector2(pixel.x/100,-pixel.y/100);
         public static Vector2 Position(float x,float y)=>Position(new Vector2(x,y));
+        public Vector2 ScreenPoint(Vector2 world)=>Camera.WorldToScreenPoint(world);
         public void LoadLevel(int index)
         {
             StopAllCoroutines();Epoch++;Paused=false;Time.timeScale=1;Aiming=false;
@@ -169,7 +178,7 @@ namespace BlastPuzzle
             State=state;Aiming=false;
             if(state=="won")
             {
-                string key="best-"+Index;int used=Levels[Index].shots-Shots;
+                string key=ScoreKey(Index);int used=Levels[Index].shots-Shots;
                 if(!PlayerPrefs.HasKey(key)) Coins+=100+Shots*25;
                 PlayerPrefs.SetInt(key,Mathf.Min(used,PlayerPrefs.GetInt(key,99)));Save();
             }
@@ -221,7 +230,7 @@ namespace BlastPuzzle
             }
         }
         public void Pause(bool value) {Paused=value;Aiming=false;Time.timeScale=value?0:1;}
-        public void Save() {PlayerPrefs.SetInt("sound",Sound?1:0);PlayerPrefs.SetInt("haptics",Haptics?1:0);PlayerPrefs.SetInt("coins",Coins);PlayerPrefs.Save();}
+        public void Save() {PlayerPrefs.SetInt(SavePrefix+"sound",Sound?1:0);PlayerPrefs.SetInt(SavePrefix+"haptics",Haptics?1:0);PlayerPrefs.SetInt(SavePrefix+"coins",Coins);PlayerPrefs.Save();}
         void Vibrate()
         {
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR

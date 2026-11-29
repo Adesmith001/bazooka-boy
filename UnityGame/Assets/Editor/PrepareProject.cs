@@ -14,6 +14,8 @@ namespace BlastPuzzle.Editor
         public static void Create()
         {
             Directory.CreateDirectory("Assets/Scenes");
+            Directory.CreateDirectory("Assets/Resources");
+            if(!File.Exists("Assets/Resources/Standard.mat"))AssetDatabase.CreateAsset(new Material(Shader.Find("Standard")),"Assets/Resources/Standard.mat");
             if(!File.Exists("Assets/Scenes/Main.unity"))
             {
                 var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);

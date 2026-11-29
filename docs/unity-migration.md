@@ -1,6 +1,6 @@
 # Unity migration
 
-The user requested Unity on 2026-11-29. This supersedes the Godot engine choice in the approved design; the ad-free gameplay, iPhone/iPad target, ten-level fidelity checkpoint and eventual 400-level campaign remain the requirements.
+The user requested Unity on 2026-11-29, then increased the campaign request to over 400 levels. The current target is **500 distinct levels in 25 chapters of 20**. This supersedes the Godot engine choice and the earlier 400-level target; ad-free gameplay, iPhone/iPad delivery and the ten-level fidelity checkpoint remain the requirements.
 
 Use Unity 6.6 (6000.6.11f1), C#, built-in rendering, original shaded meshes and 2D rigid-body physics. Hub began installing this version during user setup, so reuse that editor instead of downloading a second version. No paid assets, subscriptions, cloud builds, ads or backend services. Unity Personal activation requires the user's Unity Hub account step. A native iOS build requires Apple's macOS/Xcode toolchain; the Windows-accessible phone playtest route remains a single-threaded web build.
 
@@ -16,3 +16,7 @@ Preserve the Godot build at Git tag `godot-fidelity-checkpoint`. The Unity proje
 6. Export the Unity phone build, test touch/offline behavior, then replace the hosted Godot playtest only after validation.
 
 Commit and push the migration milestones. Do not report the Unity port as playable or validated until the editor has compiled and run it.
+
+## Campaign production
+
+`UnityGame/Assets/Resources/campaign.json` records the 500-level target separately from the ten existing checkpoint layouts. It must not be interpreted as 500 implemented or validated puzzles. After the native checkpoint is verified and reviewed, expand the campaign in curated batches with stored solution inputs and replay validation. Do not count mirrored/recolored copies alone as distinct puzzles.

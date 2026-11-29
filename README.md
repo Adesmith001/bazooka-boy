@@ -1,6 +1,6 @@
 # Blast Puzzle
 
-**Active development has switched to Unity at the user's request.** Open [UnityGame](UnityGame/README.md) for the C# port and [migration notes](docs/unity-migration.md). The Godot checkpoint below is preserved for reference; its playtest and tests do not validate the Unity version.
+**Active development has switched to Unity at the user's request, with a target of 500 levels across 25 chapters.** Open [UnityGame](UnityGame/README.md) for the C# port and [migration notes](docs/unity-migration.md). The Godot checkpoint below is preserved for reference; its playtest and tests do not validate the Unity version.
 
 An original, ad-free physics shooting puzzle game inspired by the supplied gameplay references. Free Godot tooling, original procedural assets, no purchases, no backend and no account.
 

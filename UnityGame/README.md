@@ -8,4 +8,4 @@ This port is in progress. Geometry math and C# syntax are checked independently,
 
 The ten original levels live in `Assets/Resources/levels.json`. Recreate that typed JSON with `python tools/convert_unity_levels.py` from the repository root. Run the engine-independent geometry checks with `dotnet run --project tools/unity-checks/GeometryChecks.csproj`.
 
-Next: import/compile in the editor, correct runtime issues, verify every solution with Unity physics, then deliver the Unity phone build. The 400-level campaign remains the later production target after gameplay review.
+Next: import/compile in the editor, correct runtime issues, verify every solution with Unity physics, then deliver the Unity phone build. The campaign target is now **500 levels across 25 chapters of 20**, recorded in `Assets/Resources/campaign.json`. The level file currently contains the ten checkpoint layouts; the remaining campaign content is produced and validated after gameplay review.

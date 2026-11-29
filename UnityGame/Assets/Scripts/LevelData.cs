@@ -4,6 +4,12 @@ using UnityEngine;
 namespace BlastPuzzle
 {
     [Serializable] public class LevelCollection { public LevelData[] levels; }
+    [Serializable] public class CampaignData
+    {
+        public string name;
+        public int targetLevels,chapterCount,levelsPerChapter,checkpointLevels;
+        public bool offline,advertisements,paidContent;
+    }
     [Serializable] public class LevelData
     {
         public string name,hint;

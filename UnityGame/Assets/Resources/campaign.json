@@ -1,0 +1,10 @@
+{
+  "name": "Blast Puzzle",
+  "targetLevels": 500,
+  "chapterCount": 25,
+  "levelsPerChapter": 20,
+  "checkpointLevels": 10,
+  "offline": true,
+  "advertisements": false,
+  "paidContent": false
+}

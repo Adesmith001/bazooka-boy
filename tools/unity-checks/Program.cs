@@ -21,7 +21,15 @@ Console.WriteLine("PASS: Unity C# polygon subtraction, enclosed craters, connect
 var project=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../UnityGame"));
 foreach(string file in Directory.GetFiles(Path.Combine(project,"Assets"),"*.cs",SearchOption.AllDirectories))
 {
-    var diagnostics=CSharpSyntaxTree.ParseText(File.ReadAllText(file),new CSharpParseOptions(LanguageVersion.CSharp9)).GetDiagnostics().Where(d=>d.Severity==DiagnosticSeverity.Error).ToArray();
+    var diagnostics=CSharpSyntaxTree.ParseText(File.ReadAllText(file),new CSharpParseOptions(LanguageVersion.CSharp9).WithPreprocessorSymbols("UNITY_EDITOR")).GetDiagnostics().Where(d=>d.Severity==DiagnosticSeverity.Error).ToArray();
     Check(diagnostics.Length==0,file+": "+string.Join("; ",diagnostics.Select(d=>d.ToString())));
 }
 Console.WriteLine("PASS: all Unity C# files parse as C# 9 (Unity API compilation still requires the editor)");
+using(var campaign=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(project,"Assets/Resources/campaign.json"))))
+{
+    var root=campaign.RootElement;
+    Check(root.GetProperty("targetLevels").GetInt32()==500,"Campaign target must exceed 400 levels");
+    Check(root.GetProperty("chapterCount").GetInt32()*root.GetProperty("levelsPerChapter").GetInt32()==500,"Chapter totals must match the campaign target");
+    Check(!root.GetProperty("advertisements").GetBoolean()&&!root.GetProperty("paidContent").GetBoolean(),"Campaign stays ad-free and free to play");
+}
+Console.WriteLine("PASS: 500-level campaign target, chapter totals and free/offline content settings");

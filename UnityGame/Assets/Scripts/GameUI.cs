@@ -109,7 +109,7 @@ namespace BlastPuzzle
             var panel=Panel("LEVELS");
             for(int i=0;i<Game.Levels.Length;i++)
             {
-                int index=i;Button((i+1).ToString(),new Rect(83+i%5*76,375+i/5*85,65,65),()=>Game.LoadLevel(index),panel,PlayerPrefs.HasKey("best-"+i));
+                int index=i;Button((i+1).ToString(),new Rect(83+i%5*76,375+i/5*85,65,65),()=>Game.LoadLevel(index),panel,PlayerPrefs.HasKey(Game.ScoreKey(i)));
             }
             Button("BACK",new Rect(100,589,340,57),()=>{if(Game.State=="playing")Close();else Result();},panel);
         }
