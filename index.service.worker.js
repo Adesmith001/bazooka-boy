@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1795948811|4330652';
+const CACHE_VERSION = '1795949050|4319882';
 /** @type {string} */
 const CACHE_PREFIX = 'Blast Puzzle-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
