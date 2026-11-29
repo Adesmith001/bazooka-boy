@@ -231,7 +231,8 @@ func _process(_delta: float) -> void:
 		node.rotation.z = -body.rotation
 		if body is Actor and body.kind in ["player","enemy"]:
 			var facing: float = cos(game.aim_angle) if body.kind=="player" else game.player.x-body.position.x
-			node.scale.x = 1 if facing >= 0 else -1
+			# Rotate the model rather than reflecting it: negative scale flips lighting normals.
+			node.rotation.y = 0 if facing >= 0 else PI
 			if body.kind=="player":
 				var gun: Node3D = node.get_node("Gun")
 				gun.rotation.z = -game.aim_angle if facing >= 0 else game.aim_angle-PI

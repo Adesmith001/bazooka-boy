@@ -21,6 +21,10 @@ func run() -> void:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = Vector2(270,600)
 	assert(root.world_2d.direct_space_state.intersect_point(query).is_empty(),"Crater must clear collision")
+	query.position = Vector2(326,600)
+	assert(root.world_2d.direct_space_state.intersect_point(query).is_empty(),"Crater edge must be open")
+	query.position = Vector2(334,600)
+	assert(not root.world_2d.direct_space_state.intersect_point(query).is_empty(),"Surviving rim must retain collision")
 	terrain.free()
 	var slab = terrain_script.new()
 	slab.extent = Vector2(240,40)
@@ -73,4 +77,26 @@ func run() -> void:
 	game.queue_free()
 	await process_frame
 	print("PASS: trajectory matches physics, crater retry reset, stale blast cancellation")
+	var invalid := ConfigFile.new()
+	invalid.set_value("progress","completed","bad")
+	invalid.set_value("progress","coins","bad")
+	invalid.set_value("progress","best",["bad"])
+	invalid.set_value("settings","sound","bad")
+	invalid.save("user://invalid-save-test.cfg")
+	var recovered = load("res://main.tscn").instantiate()
+	recovered.settings_path = "user://invalid-save-test.cfg"
+	root.add_child(recovered)
+	assert(recovered.coins==0 and recovered.completed==0 and recovered.best.is_empty() and recovered.sound_on)
+	recovered.coins = 123
+	recovered.best["0"] = 2
+	recovered.save_settings()
+	recovered.queue_free()
+	await process_frame
+	var restored_game = load("res://main.tscn").instantiate()
+	restored_game.settings_path = "user://invalid-save-test.cfg"
+	root.add_child(restored_game)
+	assert(restored_game.coins==123 and restored_game.best["0"]==2)
+	restored_game.queue_free()
+	await process_frame
+	print("PASS: invalid save values recover safely and valid progress persists")
 	quit()

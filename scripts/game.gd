@@ -74,8 +74,14 @@ func make_hud() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(hud)
-	button("↻", Vector2(20,35), Vector2(49,49), func(): load_level(level_index))
-	button("≡", Vector2(471,35), Vector2(49,49), show_settings)
+	var retry_button := button("",Vector2(20,35),Vector2(49,49),func(): load_level(level_index))
+	retry_button.icon = preload("res://assets/retry.svg")
+	retry_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	retry_button.tooltip_text = "Retry level"
+	var options_button := button("",Vector2(471,35),Vector2(49,49),show_settings)
+	options_button.icon = preload("res://assets/settings.svg")
+	options_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	options_button.tooltip_text = "Options"
 	button("LEVELS",Vector2(20,190),Vector2(92,36),show_levels).add_theme_font_size_override("font_size",14)
 	kill_label = label("",Rect2(30,242,480,50),27)
 	level_label = label("", Rect2(150,34,240,43),31)
@@ -271,7 +277,16 @@ func _physics_process(delta: float) -> void:
 	if result != "playing":
 		state = result
 		aiming = false
-		show_result.call_deferred(level_epoch)
+		if result == "won":
+			var timer := Timer.new()
+			timer.wait_time = 1.3
+			timer.one_shot = true
+			world.add_child(timer)
+			var epoch := level_epoch
+			timer.timeout.connect(func(): show_result(epoch); timer.queue_free())
+			timer.start()
+		else:
+			show_result.call_deferred(level_epoch)
 	refresh_hud()
 
 func _process(delta: float) -> void:
@@ -385,7 +400,7 @@ func show_result(epoch: int = -1) -> void:
 	label("LEVEL CLEAR!" if state=="won" else "TRY AGAIN",Rect2(60,305,420,55),38,overlay)
 	label("Nice shot. Big consequences." if state=="won" else ("Watch out for your own blast!" if not player_alive else "Every rocket counts."),Rect2(60,380,420,40),20,overlay)
 	label("%d / %d rockets used  ·  %d coins" % [int(levels[level_index].shots)-shots,int(levels[level_index].shots),coins],Rect2(70,438,400,35),20,overlay)
-	button("NEXT LEVEL  →" if state=="won" and level_index<levels.size()-1 else "PLAY AGAIN",Vector2(95,506),Vector2(350,64),func(): load_level(level_index+1 if state=="won" else level_index),overlay,Color("75d953"))
+	button("NEXT LEVEL" if state=="won" and level_index<levels.size()-1 else "PLAY AGAIN",Vector2(95,506),Vector2(350,64),func(): load_level(level_index+1 if state=="won" else level_index),overlay,Color("75d953"))
 	button("RETRY LEVEL",Vector2(95,592),Vector2(350,54),func(): load_level(level_index),overlay)
 
 func show_settings() -> void:

@@ -1,0 +1,52 @@
+// Run with Playwright available through NODE_PATH or the local environment.
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(120000);
+  page.setDefaultNavigationTimeout(120000);
+  const errors = [];
+  page.on('requestfailed', request => console.error('Request failed:',request.url(),request.failure()?.errorText));
+  page.on('pageerror', error => { errors.push(error.message); console.error(error.message); });
+  page.on('console', message => { if (message.type() === 'error') { errors.push(message.text()); console.error(message.text()); } });
+  const base = process.env.GAME_URL || 'http://127.0.0.1:8765/';
+  await page.goto(new URL('index.html',base).href, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !document.getElementById('status'), null, { timeout: 120000 });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => document.documentElement.dataset.offlineReady === 'true');
+  await page.screenshot({ path: 'docs/web-phone.png' });
+  const session = await context.newCDPSession(page);
+  const bounds = await page.locator('#canvas').boundingBox();
+  const unit = Math.min(bounds.width/540,bounds.height/960);
+  const xOffset = bounds.x+(bounds.width-unit*540)/2;
+  const yOffset = bounds.y+(bounds.height-unit*960)/2;
+  const point = (x,y) => ({x:xOffset+x*unit,y:yOffset+y*unit});
+  const {PNG} = require('pngjs');
+  const ammo = point(314,106);
+  const value = buffer => { const png=PNG.sync.read(buffer); const i=(Math.floor(ammo.y)*png.width+Math.floor(ammo.x))*4; return png.data[i]+png.data[i+1]+png.data[i+2]; };
+  const before = await page.screenshot();
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(311,573)]});
+  await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(331,573)]});
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForTimeout(1200);
+  const after = await page.screenshot({path:'docs/web-touch.png'});
+  if(value(after)<value(before)+80) throw Error('Touch drag/release must spend one ammunition slot');
+  const manifest = await page.evaluate(async () => (await fetch('index.manifest.json')).json());
+  if (manifest.display !== 'standalone' || manifest.orientation !== 'portrait') throw Error('Install manifest must be standalone portrait');
+  const cachePaths = await page.evaluate(async () => {
+    const cache = await caches.open((await caches.keys()).find(key => key.includes('Blast Puzzle')));
+    return (await cache.keys()).map(request => new URL(request.url).pathname);
+  });
+  if (!cachePaths.some(path => path.endsWith('.wasm')) || !cachePaths.some(path => path.endsWith('.pck'))) throw Error('Game resources must be cached before offline play');
+  await context.setOffline(true);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => !document.getElementById('status'), null, { timeout: 120000 });
+  await page.screenshot({ path: 'docs/web-offline.png' });
+  fs.writeFileSync('docs/web-test.json',JSON.stringify({ browser: await browser.version(), viewport: '390x844', touchFiresRocket:true, offlineReload: true, manifest, cachePaths, errors },null,2)+'\n');
+  if (errors.length) throw Error(errors.join('\n'));
+  console.log('PASS: mobile-sized WebGL build, install manifest, engine cache and offline reload');
+  await browser.close();
+})().catch(error => { console.error(error); process.exit(1); });
