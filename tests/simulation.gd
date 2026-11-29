@@ -10,10 +10,11 @@ func wait_seconds(seconds: float) -> void:
 
 func run() -> void:
 	game = load("res://main.tscn").instantiate()
+	game.settings_path = "user://simulation-test.cfg"
 	root.add_child(game)
 	game.sound_on = false
 	game.haptics_on = false
-	for index in range(3):
+	for index in range(game.levels.size()):
 		game.load_level(index)
 		await wait_seconds(1.5)
 		assert(game.enemies_left() == game.levels[index].enemies.size(), "Level must remain stable before a shot")
@@ -95,6 +96,18 @@ func run() -> void:
 	game.close_panel()
 	assert(game.world.process_mode == Node.PROCESS_MODE_INHERIT)
 	print("PASS: settings pause/resume")
+	game.load_level(3)
+	await wait_seconds(0.1)
+	game.update_aim(Vector2(80,600))
+	assert(cos(game.aim_angle) < 0,"Right-side player must aim left")
+	game.aiming = true
+	game._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	assert(not game.aiming)
+	game.aiming = true
+	game.show_settings()
+	assert(not game.aiming)
+	game.close_panel()
+	print("PASS: mirrored aiming and focus/pause cancellation")
 	game.queue_free()
 	await process_frame
 	quit()

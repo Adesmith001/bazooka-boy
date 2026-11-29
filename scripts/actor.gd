@@ -7,13 +7,22 @@ var game: Node2D
 var expired: bool = false
 var lifetime: float = 0.0
 var last_speed: float = 0.0
+var last_velocity := Vector2.ZERO
+var hit_cooldown: float = 0.0
+var epoch: int = 0
 var tint: Color = Color.WHITE
 
 func _ready() -> void:
+	epoch = game.level_epoch
 	var shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = extent
 	shape.shape = rectangle
+	if kind == "boulder":
+		var circle := CircleShape2D.new()
+		circle.radius = extent.x/2
+		shape.shape = circle
+		health = 100000
 	add_child(shape)
 	contact_monitor = true
 	max_contacts_reported = 6
@@ -22,12 +31,18 @@ func _ready() -> void:
 	material.friction = 0.8
 	material.bounce = 0.08
 	physics_material_override = material
-	mass = 0.8 if kind == "enemy" else maxf(0.4, extent.x * extent.y / 1800.0)
+	mass = 0.8 if kind in ["enemy","player"] else maxf(0.4, extent.x * extent.y / 1800.0)
+	if kind in ["enemy","player"]:
+		lock_rotation = true
+	if kind == "player":
+		collision_layer = 8
+		collision_mask = 1
 	if kind == "stone":
 		health = 150.0
 	if kind == "rocket":
 		gravity_scale = 1.0
 		linear_damp = 0.0
+		linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
 		collision_layer = 2
 		collision_mask = 1
 	body_entered.connect(_contact)
@@ -36,6 +51,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	lifetime += delta
 	last_speed = linear_velocity.length()
+	last_velocity = linear_velocity
+	hit_cooldown = maxf(0,hit_cooldown-delta)
 	if kind == "rocket":
 		rotation = linear_velocity.angle()
 		if Engine.get_physics_frames() % 5 == 0:
@@ -43,7 +60,7 @@ func _physics_process(delta: float) -> void:
 		if lifetime > 5.0 or position.x > 660 or position.x < -120 or position.y > 1100:
 			detonate.call_deferred()
 	elif position.y > 1100:
-		if kind == "enemy":
+		if kind in ["enemy","player"]:
 			damage.call_deferred(999.0)
 		else:
 			queue_free()
@@ -55,40 +72,60 @@ func _contact(other: Node) -> void:
 		return
 	if kind == "rocket":
 		detonate.call_deferred()
-	elif kind == "enemy" or kind == "barrel":
-		var impact := last_speed
+	elif kind in ["enemy","barrel","player"]:
+		var relative := last_velocity
 		if other is RigidBody2D:
-			impact = maxf(impact, other.linear_velocity.length())
-		if lifetime > 0.6 and impact > 110.0:
-			damage.call_deferred((impact - 80.0) * 1.1)
+			relative -= other.linear_velocity
+		if lifetime > 0.6 and relative.length() > 115.0 and hit_cooldown <= 0:
+			hit_cooldown = 0.15
+			damage.call_deferred((relative.length() - 80.0) * 1.1)
+
+func _integrate_forces(body_state: PhysicsDirectBodyState2D) -> void:
+	if kind not in ["enemy","player","barrel"] or lifetime < 0.6 or expired or hit_cooldown > 0:
+		return
+	for i in range(body_state.get_contact_count()):
+		var relative := body_state.get_contact_local_velocity_at_position(i)-body_state.get_contact_collider_velocity_at_position(i)
+		var impact := maxf(relative.length(),body_state.get_contact_impulse(i).length()/mass)
+		if impact > 140:
+			hit_cooldown = 0.15
+			damage.call_deferred(impact-80)
+			break
 
 func damage(amount: float) -> void:
-	if expired:
+	if expired or kind == "boulder" or not is_inside_tree() or epoch != game.level_epoch:
 		return
 	health -= amount
 	if health > 0:
 		return
 	expired = true
 	if kind == "barrel":
-		game.explode.call_deferred(global_position, 145.0)
+		game.explode.call_deferred(global_position,145.0,epoch)
 	elif kind == "enemy":
 		game.ragdoll(global_position, linear_velocity)
+		game.enemy_killed()
+	elif kind == "player":
+		game.player_alive = false
+		game.ragdoll(global_position,linear_velocity,Color("3048db"))
 	elif kind != "debris":
 		game.splinters(global_position, extent, kind)
 	queue_free()
 
 func detonate() -> void:
-	if expired:
+	if expired or not is_inside_tree() or epoch != game.level_epoch:
 		return
 	expired = true
-	game.explode(global_position)
+	game.explode(global_position,112.0,epoch)
 	queue_free()
 
 func _draw() -> void:
+	if is_instance_valid(game) and game.presentation_enabled:
+		return
 	var rect := Rect2(-extent / 2, extent)
 	match kind:
-		"enemy":
-			draw_person(self, Color("ed4334"))
+		"enemy", "player":
+			draw_person(self, Color("ed4334") if kind == "enemy" else Color("354ce9"))
+		"boulder":
+			draw_circle(Vector2.ZERO,extent.x/2,Color("8589ad"))
 		"rocket":
 			draw_colored_polygon(PackedVector2Array([Vector2(-15,-5),Vector2(8,-5),Vector2(16,0),Vector2(8,5),Vector2(-15,5)]), Color("334934"))
 			draw_line(Vector2(-13,-7),Vector2(-6,0),Color("14271e"),4)
