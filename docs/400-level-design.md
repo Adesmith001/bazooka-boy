@@ -1,6 +1,6 @@
 # Gameplay fidelity and 400-level campaign
 
-Status: proposed expansion, awaiting design approval.
+Status: approved by the user on 2026-11-29. The first deliverable is the ten-level fidelity playtest checkpoint.
 
 ## User goal
 
